@@ -5,7 +5,7 @@
 // the answer is revealed on the TV. Faster right answers are worth more.
 
 import { Relay, brokerFor, cleanCode, TOPIC_ROOT } from "./relay.js?v=__V__";
-import { speedPoints, MAX_POINTS, MIN_POINTS, DEFAULT_TIME, ORDER_SEP, FOOL_POINTS } from "./audience.js?v=__V__";
+import { speedPoints, MAX_POINTS, MIN_POINTS, DEFAULT_TIME, ORDER_SEP, FOOL_POINTS, HINT_COST } from "./audience.js?v=__V__";
 
 const STORE_KEY = "mcawards.play.v1";
 
@@ -53,6 +53,8 @@ let formKey = "";
 let lastPhase = null;
 let listSent = { qid: null, items: [] }; // titles this phone has sent on a name-as-many question
 let voted = load()?.voted || {}; // ballot: code -> picks
+const hintsTaken = {}; // qid -> how many hints this phone has opened
+const starsHtml = (n) => "★".repeat(Math.floor(n)) + (n % 1 ? "½" : "");
 const firstSeen = {}; // qid -> when this phone first saw the question open
 const timeFor = {}; // qid -> seconds
 
@@ -144,7 +146,7 @@ function sendAnswer(text, extra = {}) {
   const keep = Object.entries(me.last || {}).slice(-5);
   me.last = Object.fromEntries([...keep, [q.qid, text]]);
   store();
-  const msg = { t: "answer", id: me.id, qid: q.qid, text, ...extra };
+  const msg = { t: "answer", id: me.id, qid: q.qid, text, hints: hintsTaken[q.qid] || 0, ...extra };
   relay.publish(topic + "/h", msg);
   clearInterval(resendTimer);
   let tries = 0;
@@ -245,7 +247,9 @@ function questionHtml(mine) {
     <div class="pp-grade">${esc(q.round)}${q.double ? " · Double points" : ""}</div>
     <div class="pp-text">${esc(q.text)}</div>
     ${q.image ? `<p class="small">🖼 Look at the picture on the TV.</p>` : ""}
+    ${q.rank ? `<p class="small">#${q.rank} in the Letterboxd Top 500</p>` : ""}
     ${q.quote ? `<blockquote class="pp-quote">“${esc(q.quote)}”</blockquote>` : ""}
+    ${q.quotes ? q.quotes.map((r) => `<blockquote class="pp-quote review"><span class="stars">${starsHtml(r.stars)}</span>${esc(r.text).replace(/\n/g, "<br>")}</blockquote>`).join("") : ""}
     ${q.top4 ? `<ol class="pp-top4">${q.top4.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
     ${q.hint ? `<p class="small">${esc(q.hint)}</p>` : ""}
     ${q.revealed ? revealHtml(mine) : ""}
@@ -261,6 +265,7 @@ function revealHtml(mine) {
   if (Array.isArray(g)) {
     line = g[0] ? `<p class="pp-res ok">✓ You got it! <strong>+${pts(g[1])}</strong></p>` : `<p class="pp-res no">✗ You said “${esc(g[2])}”</p>`;
   }
+  if (x.hints && Array.isArray(g)) line = line.replace("</p>", ` <span class="small">(${x.hints} hint${x.hints === 1 ? "" : "s"})</span></p>`);
   if (type === "list") {
     const n = x.hits?.length || 0;
     line = `<p class="pp-res ${n ? "ok" : "none"}">You named <strong>${n}</strong>${n ? `: ${esc(x.hits.join(", "))}` : ""} <strong>+${pts(g?.[1] || 0)}</strong></p>`;
@@ -318,7 +323,7 @@ function worthNow() {
   const q = view?.q;
   if (!q) return 0;
   const k = clockKey(q);
-  const w = speedPoints(Date.now() - (firstSeen[k] || Date.now()), timeFor[k] || DEFAULT_TIME);
+  const w = Math.min(speedPoints(Date.now() - (firstSeen[k] || Date.now()), timeFor[k] || DEFAULT_TIME), MAX_POINTS - (hintsTaken[q.qid] || 0) * HINT_COST);
   return q.double ? w * 2 : w;
 }
 function secondsLeft() {
@@ -334,7 +339,8 @@ function renderForm(mine) {
   const el = document.getElementById("pp-form");
   const q = view?.q;
   let key = "none";
-  if (view && !view.closed && q?.open) {
+  if (q && q.phase === "read" && !q.revealed) key = "reading:" + q.qid;
+  else if (view && !view.closed && q?.open) {
     const phase = q.phase || "";
     if (q.type === "manual") key = "manual:" + q.qid;
     else if (q.type === "list") key = "list:" + q.qid + ":" + (listSent.qid === q.qid ? listSent.items.length : 0) + ":" + (mine?.x?.hits?.length || 0);
@@ -346,7 +352,7 @@ function renderForm(mine) {
     else if (mine?.g) key = "locked:" + q.qid;
     else if (pending?.qid === q.qid) key = "sending:" + q.qid;
     else if (q.type === "order") key = "order:" + q.qid + ":" + (ordered?.qid === q.qid ? ordered.list.join("|") : "");
-    else if (q.type === "text" || q.type === "rare") key = "text:" + q.qid;
+    else if (q.type === "text" || q.type === "rare") key = "text:" + q.qid + ":" + (hintsTaken[q.qid] || 0);
     else key = "choices:" + q.qid + ":" + (picked?.qid === q.qid ? picked.text : "");
   } else if (q && !q.open && !q.revealed) key = "closed:" + q.qid;
   if (key === formKey) return updateWorth();
@@ -437,10 +443,25 @@ function renderForm(mine) {
     });
     document.getElementById("pp-lock").onclick = () => done && sendAnswer(list.join(ORDER_SEP));
   } else if (key.startsWith("text")) {
+    const hints = q.hints || [];
+    const taken = hintsTaken[q.qid] || 0;
+    const draft = el.querySelector("#pp-text")?.value || "";
     el.innerHTML = `<form class="pp-form" id="pp-ans" autocomplete="off">
       <label for="pp-text">Your answer <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
-      <input id="pp-text" maxlength="80" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Type your answer">
+      <input id="pp-text" maxlength="80" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Type your answer" value="${esc(draft)}">
       <button class="btn primary big" type="submit">Lock it in</button>
+      ${
+        hints.length
+          ? `<div class="pp-hints">${hints
+              .slice(0, taken)
+              .map((h) => `<p class="pp-hint"><b>${esc(h.label)}:</b> ${esc(h.text)}</p>`)
+              .join("")}${
+              taken < hints.length
+                ? `<button type="button" class="btn small ghost" id="pp-hint">💡 ${taken ? "Another hint" : "Get a hint"} (${esc(hints[taken].label)}) · max drops to ${pts(MAX_POINTS - (taken + 1) * HINT_COST)}</button>`
+                : ""
+            }</div>`
+          : ""
+      }
       <p class="small">${q.type === "rare" ? `Pick something nobody else will: ${pts(1000)} if you're the only one with it, less the more people match you.` : "Spelling doesn't have to be perfect. Last names are fine for people."}</p>
     </form>`;
     document.getElementById("pp-ans").onsubmit = (e) => {
@@ -450,6 +471,12 @@ function renderForm(mine) {
       document.getElementById("pp-text").blur();
       sendAnswer(text);
     };
+    document.getElementById("pp-hint")?.addEventListener("click", () => {
+      hintsTaken[q.qid] = (hintsTaken[q.qid] || 0) + 1;
+      render();
+    });
+  } else if (key.startsWith("reading")) {
+    el.innerHTML = `<div class="pp-locked">📖 Listen up<span class="small">The host is reading the reviews. The clock starts when they're done.</span></div>`;
   } else if (key.startsWith("locked") || key.startsWith("sending")) {
     const text = pending?.text || me.last?.[q.qid] || "";
     const shown = q.type === "order" ? `<ol class="pp-order-answer">${text.split(ORDER_SEP).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : `<strong>${esc(text)}</strong>`;

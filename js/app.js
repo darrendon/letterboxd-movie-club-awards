@@ -47,6 +47,7 @@ import {
   resetBallot,
   rarePoints,
   FOOL_POINTS,
+  HINT_COST,
   ORDER_SEP,
   DEFAULT_TIME,
   MAX_POINTS,
@@ -173,7 +174,13 @@ function advance() {
       openQuestion();
       break;
     case "question":
-      if (!state.revealed && qType(question()) === "bluff" && state.phase === "write") {
+      if (!state.revealed && state.phase === "read") {
+        // The host has finished reading: start the clock.
+        state.phase = null;
+        state.open = true;
+        state.timeUp = false;
+        playSoundEverywhere("question");
+      } else if (!state.revealed && qType(question()) === "bluff" && state.phase === "write") {
         // Everyone has written a bluff; now everyone picks.
         state.phase = "pick";
         state.open = true;
@@ -210,11 +217,17 @@ function advance() {
 }
 
 function openQuestion() {
-  const t = qType(question());
+  const q = question();
+  const t = qType(q);
   state.revealed = false;
   state.timeUp = false;
   state.phase = t === "bluff" ? "write" : null;
   state.open = t !== "manual"; // the tournament is scored by hand, nothing to open
+  // Read-aloud questions: show everything, but the clock waits for the host.
+  if (q.manualStart ?? round().manualStart) {
+    state.phase = "read";
+    state.open = false;
+  }
   playSoundEverywhere("question");
 }
 
@@ -535,12 +548,20 @@ function renderRound() {
 
 // --- Question -----------------------------------------------------------------
 
+// Letterboxd-style green stars: 5 → ★★★★★, 0.5 → ½, 3.5 → ★★★½
+function starsHtml(n) {
+  const full = Math.floor(n);
+  return "★".repeat(full) + (n % 1 ? "½" : "");
+}
+
 function questionBody(q, { showAnswer, counts, items, groups, options, phase, stats, manualScores, teams }) {
   const letters = "ABCDEFGHIJ";
   const type = qType(q);
   const extras = `
     ${q.image ? `<img class="qimg" src="${esc(showAnswer && q.reveal ? q.reveal : q.image)}" alt="">` : ""}
+    ${q.rank ? `<p class="rank-line">#${q.rank} in the Letterboxd Top 500</p>` : ""}
     ${q.quote ? `<blockquote class="quote">“${esc(q.quote)}”</blockquote>` : ""}
+    ${q.quotes ? `<div class="reviews">${q.quotes.map((r) => `<blockquote class="quote review"><span class="stars">${starsHtml(r.stars)}</span>${esc(r.text).replace(/\n/g, "<br>")}</blockquote>`).join("")}</div>` : ""}
     ${q.top4 ? `<ol class="top4">${q.top4.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
     ${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}`;
   if (type === "order") {
@@ -695,7 +716,9 @@ function renderQuestion() {
           .join("")}<button class="btn small primary" type="submit">Save</button></form>`
       : "";
   app.innerHTML = `${topbar(
-    state.open
+    state.phase === "read"
+      ? `<span class="live">📖 Reading… Space to start the clock</span>`
+      : state.open
       ? `<span class="live" id="live-count">${liveLine()}</span><button class="btn small" id="btn-close">Close answers (X)</button>`
       : state.revealed
         ? ""
@@ -706,9 +729,11 @@ function renderQuestion() {
     <h1 class="prompt">${esc(q.prompt)}</h1>
     ${questionBody(q, { showAnswer: state.revealed, counts, items, groups: answerGroups(qid()), phase: state.phase, teams: teamStandings(), ...extras })}
     ${manualForm}
-    ${state.revealed ? revealPanel() : `<div class="host-only">Only you can see this: <b>${esc(answerText(q))}</b>${q.note ? ` <span class="small">· ${esc(q.note)}</span>` : ""}</div>`}
+    ${state.revealed ? revealPanel() : `<div class="host-only">Only you can see this: <b>${esc(answerText(q))}</b>${q.note ? ` <span class="small">· ${esc(q.note)}</span>` : ""}${q.hints?.length ? ` <span class="small">· hints: ${q.hints.map((h) => `${esc(h.label)} ${esc(h.text)}`).join(", ")}</span>` : ""}</div>`}
     <p class="host-hint">${
-      state.open
+      state.phase === "read"
+        ? "Read it aloud, then Space starts the clock"
+        : state.open
         ? qType(q) === "bluff" && state.phase === "write"
           ? "Space when the bluffs are in (opens the picking)"
           : "Space to reveal (closes answers)"
@@ -816,6 +841,8 @@ function broadcast() {
           prompt: q.prompt,
           type: qType(q),
           quote: q.quote || null,
+          quotes: q.quotes || null,
+          rank: q.rank || null,
           top4: q.top4 || null,
           hint: q.hint || null,
           ends: q.ends || null,
@@ -835,7 +862,7 @@ function broadcast() {
     counts: q && state.revealed && qType(q) === "choice" ? choiceCounts(qid(), q.choices) : null,
     groups: q && state.revealed && ["text", "rare"].includes(qType(q)) ? answerGroups(qid()) : null,
     extras: q ? questionExtras() : null,
-    live: q && state.open ? liveLine() : "",
+    live: q && state.phase === "read" ? "📖 Listen to the reviews…" : q && state.open ? liveLine() : "",
     ballot: state?.screen === "ballot" ? ballotResults(ballot()) : null,
     ballotOpen: !!state?.ballotOpen,
     voted: ballotCount(),
@@ -899,7 +926,7 @@ function renderBoard() {
     const q = v.q;
     html = `<main class="screen qscreen ${s.revealed ? "revealed" : ""}">
       <div class="q-head"><span>Round ${s.r + 1}: ${esc(v.round.title)}</span><span>Question ${v.questionNo} of ${v.game.total}${v.round.double ? " · <b class='double'>2×</b>" : ""}</span></div>
-      ${s.open ? `<div class="clock"><div class="clock-fill"></div><span class="clock-num">${v.round.time}</span></div>` : s.revealed ? "" : `<div class="timesup">Time's up</div>`}
+      ${s.open ? `<div class="clock"><div class="clock-fill"></div><span class="clock-num">${v.round.time}</span></div>` : s.revealed || s.phase === "read" ? "" : `<div class="timesup">Time's up</div>`}
       <h1 class="prompt">${esc(q.prompt)}</h1>
       ${questionBody(q, { showAnswer: s.revealed, counts: v.counts, items: q.shown, groups: v.groups, phase: s.phase, teams: v.teams, ...(v.extras || {}) })}
       ${

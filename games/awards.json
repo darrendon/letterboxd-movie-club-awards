@@ -323,92 +323,220 @@
     },
     {
       "title": "Five Stars or Half a Star",
-      "blurb": "Real reviews from Letterboxd film pages. Some loved it, some really didn't.",
-      "time": 35,
+      "blurb": "Two real Letterboxd reviews of the same film: one gave it five stars, one gave it half a star. Name the film. Hints on your phone cost you points.",
+      "time": 40,
+      "manualStart": true,
       "questions": [
         {
-          "prompt": "Which film is this real Letterboxd review about?",
-          "choices": [
-            "The Notebook",
-            "Titanic",
-            "Romeo + Juliet",
-            "The Revenant"
+          "type": "text",
+          "prompt": "Which film got both of these reviews?",
+          "answer": "Parasite",
+          "exact": true,
+          "quotes": [
+            {
+              "stars": 5,
+              "text": "A garden party.\nA basement.\nA stone.\nA cake.\nA knife.\nA seizure.\nA car-key.\nA sausage skewer.\nA smell.\nA murder.\n\nThe most thrilling scene in years."
+            },
+            {
+              "stars": 0.5,
+              "text": "I really enjoyed this movie. It has basically everything going for it-- violence, sex, knives, rocks, rich people, and more. My only point of contention lies in the lack of a strong, marketable comedic relief mascot. For example, why weren't the minions in this movie? Minions are funny. Banana hahahahaha."
+            }
           ],
-          "answer": "Titanic",
-          "quote": "oh boy i really thought jack was going to make it this time",
-          "hint": "This was a 5★ review."
+          "rank": 17,
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Bong Joon-ho"
+            },
+            {
+              "label": "Lead actor",
+              "text": "Song Kang-ho"
+            },
+            {
+              "label": "Year",
+              "text": "2019"
+            }
+          ]
         },
         {
-          "prompt": "This is a real Letterboxd review of Oppenheimer. Five stars or half a star?",
-          "choices": [
-            "★★★★★ Five stars",
-            "½ Half a star"
+          "type": "text",
+          "prompt": "Which film got both of these reviews?",
+          "answer": "Good Will Hunting",
+          "accept": [
+            "Goodwill Hunting",
+            "Good Will"
           ],
-          "answer": "½ Half a star",
-          "quote": "spent the entire time wishing i was watching barbie instead"
+          "exact": true,
+          "quotes": [
+            {
+              "stars": 5,
+              "text": "i hope there was a point in time where someone told robin williams that it's not his fault"
+            },
+            {
+              "stars": 0.5,
+              "text": "every white mans favorite film so u know it's gonna be shit"
+            }
+          ],
+          "rank": 74,
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Gus Van Sant"
+            },
+            {
+              "label": "Lead actor",
+              "text": "Matt Damon"
+            },
+            {
+              "label": "Year",
+              "text": "1997"
+            }
+          ]
         },
         {
-          "prompt": "Which film is this real Letterboxd review about?",
-          "choices": [
-            "Manchester by the Sea",
-            "Interstellar",
-            "Good Will Hunting",
-            "Gone Baby Gone"
+          "type": "text",
+          "prompt": "Which film got both of these reviews?",
+          "answer": "Howl's Moving Castle",
+          "accept": [
+            "Howls Moving Castle",
+            "Howl",
+            "Howl's Castle"
           ],
-          "answer": "Interstellar",
-          "quote": "tell me you wouldn't cry too if your son grows up to be casey affleck",
-          "hint": "This was a 5★ review."
+          "exact": true,
+          "quotes": [
+            {
+              "stars": 5,
+              "text": "[redacted] having a whole breakdown cuz of a bad hair day is so valid me too"
+            },
+            {
+              "stars": 0.5,
+              "text": "possibly one of [redacted]'s shittiest, most disjointed movies yet everyone loves it, probably because the european centric aesthetics & that [redacted]'s fanbase is atl 80% composed of people who play holocaust mods of europa universalis"
+            }
+          ],
+          "rank": 97,
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Hayao Miyazaki"
+            },
+            {
+              "label": "English-dub voices",
+              "text": "Emily Mortimer and Christian Bale"
+            },
+            {
+              "label": "Year",
+              "text": "2004"
+            }
+          ]
         },
         {
-          "prompt": "This is a real Letterboxd review of Twilight. Five stars or half a star?",
-          "choices": [
-            "★★★★★ Five stars",
-            "½ Half a star"
+          "type": "text",
+          "prompt": "Which film got both of these reviews?",
+          "answer": "Fantastic Mr. Fox",
+          "accept": [
+            "Fantastic Mr Fox",
+            "Mr Fox",
+            "Mr. Fox",
+            "The Fantastic Mr Fox"
           ],
-          "answer": "½ Half a star",
-          "quote": "to those that have seen this before me, my condolences"
+          "exact": true,
+          "quotes": [
+            {
+              "stars": 5,
+              "text": "oceans 11 for furries"
+            },
+            {
+              "stars": 0.5,
+              "text": "Why did everyone watch this awful piece of garbage in 2009\n\nG-FORCE is way better than this dumpster fire"
+            }
+          ],
+          "rank": 168,
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Wes Anderson"
+            },
+            {
+              "label": "Lead voice",
+              "text": "George Clooney"
+            },
+            {
+              "label": "Year",
+              "text": "2009"
+            }
+          ]
         },
         {
-          "prompt": "Which film is this real Letterboxd review about?",
-          "choices": [
-            "(500) Days of Summer",
-            "Eternal Sunshine of the Spotless Mind",
-            "La La Land",
-            "Past Lives"
+          "type": "text",
+          "prompt": "Which film got both of these reviews?",
+          "answer": "Ratatouille",
+          "accept": [
+            "Ratatoullie",
+            "Ratatouile",
+            "Ratatuille"
           ],
-          "answer": "La La Land",
-          "quote": "this cured my depression and brought it back full force in the span of 2 hours",
-          "hint": "This was a 5★ review."
+          "exact": true,
+          "quotes": [
+            {
+              "stars": 5,
+              "text": "it's so depressing to think that even a rat has achieved far more than i ever will in my entire life"
+            },
+            {
+              "stars": 0.5,
+              "text": "[redacted]? Oh, you mean the poor man's Flushed Away?"
+            }
+          ],
+          "rank": 268,
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Brad Bird"
+            },
+            {
+              "label": "Lead voice",
+              "text": "Patton Oswalt"
+            },
+            {
+              "label": "Year",
+              "text": "2007"
+            }
+          ]
         },
         {
-          "prompt": "This is a real Letterboxd review of Parasite. Five stars or half a star?",
-          "choices": [
-            "★★★★★ Five stars",
-            "½ Half a star"
+          "type": "text",
+          "prompt": "Which film got both of these reviews?",
+          "answer": "Pride & Prejudice",
+          "accept": [
+            "Pride and Prejudice",
+            "Pride & Prejudice (2005)",
+            "Pride and Prejudice 2005"
           ],
-          "answer": "★★★★★ Five stars",
-          "quote": "Woh, that kid is going to need a much bigger trauma recovery cake."
-        },
-        {
-          "prompt": "Which film is this real Letterboxd review about?",
-          "choices": [
-            "Hereditary",
-            "The Substance",
-            "Midsommar",
-            "Saltburn"
+          "exact": true,
+          "quotes": [
+            {
+              "stars": 5,
+              "text": "funny how this is the height of the romance genre and yet no one even kisses.... the steamiest thing in the movie is those 'excellent boiled potatoes'"
+            },
+            {
+              "stars": 0.5,
+              "text": "this movie was just people talking and then sometimes it rained and they got wet. not fun to watch"
+            }
           ],
-          "answer": "The Substance",
-          "quote": "somehow the nastiest thing in this film was dennis quaid eating shrimp",
-          "hint": "This was a 5★ review."
-        },
-        {
-          "prompt": "This is a real Letterboxd review of The Matrix. Five stars or half a star?",
-          "choices": [
-            "★★★★★ Five stars",
-            "½ Half a star"
-          ],
-          "answer": "½ Half a star",
-          "quote": "I wish he took the blue pill so I could get my time back."
+          "rank": 476,
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Joe Wright"
+            },
+            {
+              "label": "Lead actress",
+              "text": "Keira Knightley"
+            },
+            {
+              "label": "Year",
+              "text": "2005"
+            }
+          ]
         }
       ]
     },

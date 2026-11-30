@@ -25,6 +25,8 @@ While everyone is still eating, press **V** in the lobby (or the **Open ballot**
 - A `manual` question (for a tournament played on the TV) lets the host enter where each team finished; it needs teams to be set up.
 - With teams, a **team's** score on a question is the **average** of its players' points, so a team of three can beat a team of six, and there's an individual MVP race on the side.
 - A round marked **double** counts twice.
+- Some questions offer **hints** on the phone (director, lead, year). Each hint a player opens lowers the most that player can earn on the question by 250.
+- A round (or question) with `"manualStart": true` shows the question but holds the clock until the host presses **Space**, so the host can read the reviews aloud first.
 - Answers close when the clock runs out, when you press **X**, or when you reveal.
 
 ### Host shortcuts
@@ -93,6 +95,10 @@ Any question can carry an `"image": "media/whatever.jpg"` (put the file in `medi
 | `note` | Small print shown with the answer |
 | `hint` | A line under the question |
 | `quote` | A review shown in a quote box |
+| `quotes` | Several reviews with star ratings: `[{ "stars": 5, "text": "…" }, { "stars": 0.5, "text": "…" }]`, shown with green Letterboxd-style stars |
+| `rank` | The film's place in the Letterboxd Top 500, shown under the question |
+| `hints` | Hints players can open on their phone: `[{ "label": "Director", "text": "Bong Joon-ho" }, …]` |
+| `manualStart` | `true` holds the clock until the host presses Space (also allowed on a round) |
 | `top4` | Four film titles shown as posters |
 | `items`, `aliases` | Bluff / list / rare: the accepted answers, and other spellings for each |
 | `each` | List: points per correct title (default 100) |

@@ -124,7 +124,8 @@ export function speedPoints(ms, seconds = DEFAULT_TIME) {
 export const TYPES = ["choice", "order", "text", "bluff", "list", "rare", "manual"];
 export const qType = (q) => (TYPES.includes(q?.type) ? q.type : "choice");
 export const RARE_MAX = 1000; // a one-of-a-kind valid answer
-export const FOOL_POINTS = 500; // per player who fell for your bluff
+export const FOOL_POINTS = 500;
+export const HINT_COST = 250; // each hint taken on a phone lowers that player's ceiling by this much // per player who fell for your bluff
 
 // The same shuffled order for an ordering question on the host, the board and every phone.
 export function shownOrder(q, qid) {
@@ -365,7 +366,9 @@ function handle(m) {
       .trim()
       .slice(0, 160);
     if (!text) return;
-    const sp = speedPoints(now - opened, c.time);
+    // Hints taken on the phone cap what the answer can be worth.
+    const hints = Math.max(0, Math.min(Number(m.hints) || 0, (c.q.hints || []).length));
+    const sp = Math.min(speedPoints(now - opened, c.time), MAX_POINTS - hints * HINT_COST);
     if (type === "list") {
       // As many as you can: every message is one more title.
       const e = (book[m.id] ||= { hits: [], tried: [], text: "", key: "", sp: 0, ok: false, frac: 0, at: now - opened, team: p.team });
@@ -408,7 +411,7 @@ function handle(m) {
         g = { ok, frac: ok ? 1 : 0 };
         if (hit) key = answerKey(hit); // everyone who named the same film is grouped together
       } else g = grade(c.q, text);
-      book[m.id] = { text, key, sp, ok: g.ok, frac: g.frac, at: now - opened, team: p.team };
+      book[m.id] = { text, key, sp, ok: g.ok, frac: g.frac, at: now - opened, team: p.team, hints };
     }
     save();
     onChange();
@@ -632,7 +635,7 @@ export function questionStats(qid = current?.qid) {
     fastest: best ? { name: aud.players[best[0]]?.name || "?", team: aud.players[best[0]]?.team || "", pts: pointsFor(best[1], d, qid), secs: Math.round(best[1].at / 100) / 10 } : null,
     // Extra colour for the special rounds.
     top: list
-      .map(([id, g]) => ({ name: aud.players[id]?.name || "?", team: aud.players[id]?.team || "", pts: pointsFor(g, d, qid), text: g.text, hits: g.hits?.length || 0, fooled: g.fooled || 0 }))
+      .map(([id, g]) => ({ name: aud.players[id]?.name || "?", team: aud.players[id]?.team || "", pts: pointsFor(g, d, qid), text: g.text, hits: g.hits?.length || 0, fooled: g.fooled || 0, hintsUsed: g.hints || 0 }))
       .sort((a, b) => b.pts - a.pts)
       .slice(0, 6),
     teams: teamNames().map((t) => ({ team: t, ...teamPointsOn(qid, t) })).sort((a, b) => b.pts - a.pts),
@@ -735,7 +738,7 @@ function publishNow() {
       g: mine ? (revealed ? [mine.ok ? 1 : 0, pointsFor(mine, c.double, c.qid), mine.text] : mine.text || mine.hits ? 1 : 0) : 0,
       l: last ? [last.ok ? 1 : 0, pointsFor(last, lastDouble, lastQid)] : null,
       // Special rounds: what this phone needs to know mid-question.
-      x: mine ? { hits: mine.hits || null, bluff: mine.bluff || null, fooled: mine.fooled || 0 } : null,
+      x: mine ? { hits: mine.hits || null, bluff: mine.bluff || null, fooled: mine.fooled || 0, hints: mine.hints || 0 } : null,
       v: aud.votes[r.id] ? 1 : 0,
     };
   }
@@ -765,6 +768,9 @@ function publishNow() {
           type,
           phase: c.phase || null,
           quote: q.quote || null,
+          quotes: q.quotes || null,
+          rank: q.rank || null,
+          hints: q.hints || null,
           top4: q.top4 || null,
           image: !!q.image,
           choices: type === "choice" ? q.choices : null,
