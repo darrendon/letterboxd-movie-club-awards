@@ -25,7 +25,7 @@ While everyone is still eating, press **V** in the lobby (or the **Open ballot**
 - A `manual` question (for a tournament played on the TV) lets the host enter where each team finished; it needs teams to be set up.
 - With teams, a **team's** score on a question is the **average** of its players' points, so a team of three can beat a team of six, and there's an individual MVP race on the side.
 - A round marked **double** counts twice.
-- Some questions offer **hints** on the phone (director, lead, year). Players pick whichever hints they want, in any order; each hint opened lowers the most that player can earn on the question by 250.
+- Some questions offer **hints** on the phone (director, lead, year). Players pick whichever hints they want, in any order; each hint opened lowers the most that player can earn on the question by 100.
 - A round (or question) with `"manualStart": true` shows the question but holds the clock until the host presses **Space**, so the host can read the reviews aloud first.
 - Answers close when the clock runs out, when you press **X**, or when you reveal.
 

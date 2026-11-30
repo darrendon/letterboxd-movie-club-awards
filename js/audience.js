@@ -125,7 +125,7 @@ export const TYPES = ["choice", "order", "text", "bluff", "list", "rare", "manua
 export const qType = (q) => (TYPES.includes(q?.type) ? q.type : "choice");
 export const RARE_MAX = 1000; // a one-of-a-kind valid answer
 export const FOOL_POINTS = 250; // per player who picks your bluff
-export const HINT_COST = 250; // each hint taken on a phone lowers that player's ceiling by this much // per player who fell for your bluff
+export const HINT_COST = 100; // each hint taken on a phone lowers that player's ceiling by this much
 
 // The same shuffled order for an ordering question on the host, the board and every phone.
 export function shownOrder(q, qid) {
