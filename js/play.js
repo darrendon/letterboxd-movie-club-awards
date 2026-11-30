@@ -71,7 +71,7 @@ function connect() {
       if (t !== topic + "/s") return;
       view = m;
       const mine = m.players?.[me.id];
-      if (!m.closed && (!mine || mine.t !== me.team)) sendJoin();
+      if (!m.closed && (!mine || (!m.solo && mine.t !== me.team))) sendJoin();
       if (m.q?.open) {
         // The host tells us how long is left, so a late joiner's clock is right too.
         const k = clockKey(m.q);
@@ -163,14 +163,14 @@ const app = document.getElementById("app");
 
 function render() {
   if (!me.joined) return renderJoin();
-  if (!me.team) return renderTeamPick();
-  if (!app.querySelector(".pp")) {
+  if (!me.team && !view?.solo) return renderTeamPick();
+  if (!document.getElementById("pp-top")) {
     app.innerHTML = `<main class="pp">
       <header class="pp-top" id="pp-top"></header>
       <section id="pp-view"></section>
       <section id="pp-form"></section>
       <section id="pp-lb"></section>
-      <footer class="pp-foot"><button class="link" id="pp-team">Change team</button> · <button class="link" id="pp-leave">Change name or room</button></footer>
+      <footer class="pp-foot">${view?.solo ? "" : `<button class="link" id="pp-team">Change team</button> · `}<button class="link" id="pp-leave">Change name or room</button></footer>
     </main>`;
     document.getElementById("pp-leave").onclick = () => {
       me.joined = false;
@@ -180,7 +180,8 @@ function render() {
       app.innerHTML = "";
       render();
     };
-    document.getElementById("pp-team").onclick = () => {
+    const teamBtn = document.getElementById("pp-team");
+    if (teamBtn) teamBtn.onclick = () => {
       me.team = "";
       store();
       app.innerHTML = "";
@@ -188,13 +189,16 @@ function render() {
     };
   }
   const mine = view?.players?.[me.id];
+  const solo = !!view?.solo;
   const dot = status === "live" ? "live" : status === "down" ? "down" : "connecting";
-  const myTeam = view?.teams?.find((t) => t[0] === me.team);
+  const myTeam = view?.teams?.find((t) => t[0] === (solo ? mine?.t : me.team));
   document.getElementById("pp-top").innerHTML = `
-    <div class="pp-me"><span class="aud-dot ${dot}"></span><strong>${esc(me.name)}</strong><span class="pp-subj">${esc(me.team)}</span></div>
+    <div class="pp-me"><span class="aud-dot ${dot}"></span><strong>${esc(me.name)}</strong>${solo ? "" : `<span class="pp-subj">${esc(me.team)}</span>`}</div>
     <div class="pp-score">${
       mine
-        ? `${myTeam ? `Team: ${pts(myTeam[1])} · #${myTeam[2]}` : ""}<br><span class="small">You: ${pts(mine.p)}${view.count > 1 ? ` · #${mine.r} of ${view.count}` : ""}</span>`
+        ? solo
+          ? `${pts(mine.p)} points${view.count > 1 ? `<br><span class="small">#${mine.r} of ${view.count}</span>` : ""}`
+          : `${myTeam ? `Team: ${pts(myTeam[1])} · #${myTeam[2]}` : ""}<br><span class="small">You: ${pts(mine.p)}${view.count > 1 ? ` · #${mine.r} of ${view.count}` : ""}</span>`
         : status === "live"
           ? "Joining…"
           : "Connecting…"
@@ -272,7 +276,7 @@ function revealHtml(mine) {
   } else if (type === "manual") {
     line = "";
   }
-  const team = st?.teams?.find((t) => t.team === me.team);
+  const team = view.solo ? null : st?.teams?.find((t) => t.team === me.team);
   const ans =
     type === "order"
       ? `<ol class="pp-order-answer">${String(view.answer).split(ORDER_SEP).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`
@@ -472,10 +476,11 @@ setInterval(updateWorth, 250);
 
 function lbHtml(mine) {
   if (!view?.teams?.length) return "";
-  return `<div class="pp-lb"><h3>Teams</h3><ol class="lb">${view.teams
-    .map(([n, p, r]) => `<li class="${n === me.team ? "me" : ""}"><span class="lb-rank">${r}</span><span class="lb-name">${esc(n)}</span><b>${pts(p)}</b></li>`)
+  const myRow = view.solo ? mine?.t : me.team;
+  return `<div class="pp-lb"><h3>${view.solo ? "Leaderboard" : "Teams"}</h3><ol class="lb">${view.teams
+    .map(([n, p, r]) => `<li class="${n === myRow ? "me" : ""}"><span class="lb-rank">${r}</span><span class="lb-name">${esc(n)}</span><b>${pts(p)}</b></li>`)
     .join("")}</ol>${
-    view.top?.length
+    view.top?.length && !view.solo
       ? `<h3>MVP race</h3><ol class="lb">${view.top
           .map(([n, p, r, t]) => `<li class="${n === me.name && t === me.team ? "me" : ""}"><span class="lb-rank">${r}</span><span class="lb-name">${esc(n)} <em>${esc(t)}</em></span><b>${pts(p)}</b></li>`)
           .join("")}${mine && !view.top.some(([n, , , t]) => n === me.name && t === me.team) ? `<li class="me gap"><span class="lb-rank">${mine.r}</span><span class="lb-name">${esc(me.name)}</span><b>${pts(mine.p)}</b></li>` : ""}</ol>`
@@ -522,12 +527,12 @@ function renderJoin() {
     <div class="pp-logo"><span class="logo-kicker">Letterboxd Movie Club</span><span class="logo-title">Awards Trivia</span></div>
     <section class="card">
       <h2>Join the game</h2>
-      <p class="small">Answer every question on your phone. The faster you lock in a right answer, the more points you get: ${pts(MAX_POINTS)} if you're quick, down to ${pts(MIN_POINTS)} as the clock runs out. Your team scores the average of its players.</p>
+      <p class="small">Answer every question on your phone. The faster you lock in a right answer, the more points you get: ${pts(MAX_POINTS)} if you're quick, down to ${pts(MIN_POINTS)} as the clock runs out.</p>
       <form id="pp-join" class="pp-join-form" autocomplete="off">
         <label>Room code<input id="pp-code" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="5 letters" value="${esc(me.code)}"></label>
         <label>Your name<input id="pp-name" maxlength="20" autocorrect="off" placeholder="Name for the leaderboard" value="${esc(me.name)}"></label>
         ${joinError ? `<p class="error">${esc(joinError)}</p>` : ""}
-        <button class="btn primary big" type="submit">Next: pick a team</button>
+        <button class="btn primary big" type="submit">Join</button>
       </form>
     </section>
   </main>`;

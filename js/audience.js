@@ -14,7 +14,8 @@ export const MIN_POINTS = 100;
 export const DEFAULT_TIME = 30; // seconds a right answer takes to drop from MAX to MIN; answers close then
 const ACTIVE_MS = 70000; // a phone counts as here if it checked in this recently
 
-export const DEFAULT_TEAMS = ["Best Picture", "Best Director", "Best Score", "Best Costumes"];
+export const DEFAULT_TEAMS = []; // empty = everyone plays for themselves
+export const SUGGESTED_TEAMS = ["Best Picture", "Best Director", "Best Score", "Best Costumes"];
 
 export const aud = {
   on: false,
@@ -57,7 +58,7 @@ export function loadAudience() {
       Object.assign(aud, {
         on: !!s.on,
         code: s.code || null,
-        teams: Array.isArray(s.teams) && s.teams.length ? s.teams : [...DEFAULT_TEAMS],
+        teams: Array.isArray(s.teams) ? s.teams : [...DEFAULT_TEAMS],
         players: s.players || {},
         books: s.books || {},
         opened: s.opened || {},
@@ -71,11 +72,25 @@ export function loadAudience() {
   return aud.on;
 }
 
+// Solo play: no teams were set up, so every player is a team of one named after them.
+export const isSolo = () => aud.teams.length === 0;
+const teamNames = () => (isSolo() ? [...new Set(Object.values(aud.players).map((p) => p.team).filter(Boolean))] : aud.teams);
+function soloTeam(id, name) {
+  let t = name;
+  let n = 2;
+  while (Object.entries(aud.players).some(([pid, p]) => pid !== id && p.team === t)) t = `${name} ${n++}`;
+  return t;
+}
+
 export function setTeams(list) {
   const clean = [...new Set(list.map((t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 24)).filter(Boolean))].slice(0, 8);
-  aud.teams = clean.length ? clean : [...DEFAULT_TEAMS];
-  // Anyone on a team that no longer exists has to pick again.
-  for (const p of Object.values(aud.players)) if (p.team && !aud.teams.includes(p.team)) p.team = "";
+  const wasSolo = isSolo();
+  aud.teams = clean; // empty list = solo play, everyone is their own "team"
+  // Anyone on a team that no longer exists has to pick again; in solo play everyone gets their own.
+  for (const [id, p] of Object.entries(aud.players)) {
+    if (isSolo()) p.team = soloTeam(id, p.name);
+    else if (wasSolo || (p.team && !aud.teams.includes(p.team))) p.team = "";
+  }
   save();
   lastSent = "";
   publishSoon();
@@ -327,7 +342,7 @@ function handle(m) {
       .slice(0, 20);
     if (!name) return;
     const known = aud.players[m.id];
-    const team = aud.teams.includes(m.team) ? m.team : "";
+    const team = isSolo() ? soloTeam(m.id, name) : aud.teams.includes(m.team) ? m.team : "";
     aud.players[m.id] = { name, team, seen: now };
     if (!known || known.name !== name || known.team !== team) {
       save();
@@ -562,7 +577,7 @@ export function teamPointsOn(qid, team) {
 }
 
 export function teamStandings() {
-  const rows = aud.teams.map((team) => {
+  const rows = teamNames().map((team) => {
     let pts = 0;
     let right = 0;
     for (const qid of aud.revealed) {
@@ -602,7 +617,7 @@ export function standings() {
 
 export const playerCount = () => Object.keys(aud.players).length;
 export const activeCount = () => Object.values(aud.players).filter((p) => Date.now() - p.seen < ACTIVE_MS).length;
-export const unteamed = () => Object.values(aud.players).filter((p) => !p.team).length;
+export const unteamed = () => (isSolo() ? 0 : Object.values(aud.players).filter((p) => !p.team).length);
 
 // How a question went: how many answered, how many right, the fastest right answer.
 export function questionStats(qid = current?.qid) {
@@ -620,7 +635,7 @@ export function questionStats(qid = current?.qid) {
       .map(([id, g]) => ({ name: aud.players[id]?.name || "?", team: aud.players[id]?.team || "", pts: pointsFor(g, d, qid), text: g.text, hits: g.hits?.length || 0, fooled: g.fooled || 0 }))
       .sort((a, b) => b.pts - a.pts)
       .slice(0, 6),
-    teams: aud.teams.map((t) => ({ team: t, ...teamPointsOn(qid, t) })).sort((a, b) => b.pts - a.pts),
+    teams: teamNames().map((t) => ({ team: t, ...teamPointsOn(qid, t) })).sort((a, b) => b.pts - a.pts),
   };
 }
 
@@ -732,6 +747,7 @@ function publishNow() {
     room: aud.code,
     teamList: aud.teams,
     count: rows.length,
+    solo: isSolo(),
     teams: teams.map((t) => [t.team, t.pts, t.rank, t.size]),
     top: rows.slice(0, 5).map((r) => [r.name, r.pts, r.rank, r.team]),
     players,

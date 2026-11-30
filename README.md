@@ -6,9 +6,9 @@ The site republishes itself on GitHub Pages whenever you change a file on the `m
 
 ## How a game works
 
-1. Open the site on your laptop. Press **Turn on play-along** to get a 5-letter room code and a QR code, and set the team names (one per line, up to 8).
+1. Open the site on your laptop. Press **Turn on play-along** to get a 5-letter room code and a QR code. By default everyone plays for themselves; to play in teams, type team names (one per line, up to 8) and save.
 2. Press **📺 Open board** and drag that window onto the TV. It only ever shows what the room should see. Press **F** on it for full screen, and click it once so sound comes out of the TV.
-3. Everyone scans the QR code (or goes to the site address with `/play` on the end), types the room code and their name, and picks a team. The lobby on the TV fills up as they join.
+3. Everyone scans the QR code (or goes to the site address with `/play` on the end), types the room code and their name (and picks a team, if there are teams). The lobby on the TV fills up as they join.
 4. Pick the game. **Space** moves everything along: round card → question (clock running) → reveal → next question → round standings → next round → final results.
 
 ### The Oscars ballot (before the trivia)
@@ -22,9 +22,9 @@ While everyone is still eating, press **V** in the lobby (or the **Open ballot**
 - **Fake Top 4** (bluff): everyone first writes a film that could be in the member's Top 4. Then the real four and everyone's fakes are shuffled together and everyone picks one. A real pick earns speed points, and every player who falls for your fake earns you **500**. You can't pick your own fake. Writing a film that really is in the Top 4 just means it isn't shown as a fake.
 - **Roll Credits** (name as many as you can): every title you type is sent straight away and checked against the list; each new one is worth **100**, however fast. The phone shows what has counted.
 - **Nobody Else** (rare answer): a right answer is worth 1,000 divided by the number of players who gave the same answer (1,000 alone, 500 if two of you, 330 for three), minimum 100. Wrong answers are 0.
-- **Cine2Nerdle Showdown**: played on the TV, one player per team, single elimination. The host enters where each team finished and reveals; the places are worth 2,000 / 1,500 / 1,000 / 500.
-- A **team's** score on a question is the **average** of its players' points, so a team of three can beat a team of six.
-- A round marked **double** counts twice. Everyone also has an individual score for the MVP race.
+- A `manual` question (for a tournament played on the TV) lets the host enter where each team finished; it needs teams to be set up.
+- With teams, a **team's** score on a question is the **average** of its players' points, so a team of three can beat a team of six, and there's an individual MVP race on the side.
+- A round marked **double** counts twice.
 - Answers close when the clock runs out, when you press **X**, or when you reveal.
 
 ### Host shortcuts
@@ -77,7 +77,7 @@ The party rounds:
 { "type": "bluff", "prompt": "tracie220's Letterboxd Top 4…", "items": ["I, Robot", "Now You See Me 2", "Tangled", "Inception"] }
 { "type": "list", "prompt": "Name as many 2026 club picks as you can.", "items": ["Avatar", "…"], "aliases": { "Now You See Me: Now You Don't": ["NYSM3"] }, "each": 100 }
 { "type": "rare", "prompt": "Name a Pixar movie.", "items": ["Toy Story", "…"] }
-{ "type": "manual", "prompt": "Cine2Nerdle tournament.", "places": [2000, 1500, 1000, 500] }
+{ "type": "manual", "prompt": "Tournament placings.", "places": [2000, 1500, 1000, 500] }
 ```
 
 A bluff question can list `"posters": ["media/top4/tracie220-1.jpg", …]`: poster images for the real films, shown on the TV when the answer is revealed (files that aren't there are skipped). The game file already names `media/top4/<member>-1.jpg` to `-4.jpg` for each Fake Top 4 question.

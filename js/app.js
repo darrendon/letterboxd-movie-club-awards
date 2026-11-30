@@ -17,6 +17,8 @@ import {
   resetScores,
   removePlayer,
   setTeams,
+  isSolo,
+  SUGGESTED_TEAMS,
   setDoubleLookup,
   syncQuestion,
   syncScreen,
@@ -400,7 +402,7 @@ async function renderStart() {
     <div class="start-grid">
       <section class="card">
         <h2>1. Play-along</h2>
-        <p class="small">Everyone joins on their phone with a room code and picks a team. Right answers are worth ${pts(MAX_POINTS)} points if they're quick, dropping to ${pts(MIN_POINTS)} as the clock runs down. A team scores the average of its players, so small teams aren't at a disadvantage.</p>
+        <p class="small">Everyone joins on their phone with a room code. Right answers are worth ${pts(MAX_POINTS)} points if they're quick, dropping to ${pts(MIN_POINTS)} as the clock runs down. Everyone plays for themselves unless you set up teams below; a team scores the average of its players, so small teams aren't at a disadvantage.</p>
         ${
           aud.on
             ? `<div class="aud-status"><span class="aud-dot ${aud.status}"></span> ${aud.status === "live" ? "Live" : aud.status === "error" ? esc(aud.error) : "Connecting…"}</div>
@@ -411,8 +413,8 @@ async function renderStart() {
         }
         <h3>Teams</h3>
         <p class="small">One per line. Players pick one when they join.</p>
-        <textarea id="teams" rows="4">${esc(aud.teams.join("\n"))}</textarea>
-        <button class="btn small" id="teams-save">Save teams</button>
+        <textarea id="teams" rows="4" placeholder="Leave empty: everyone plays for themselves.&#10;Or one team name per line, e.g.&#10;${esc(SUGGESTED_TEAMS.join("\n"))}">${esc(aud.teams.join("\n"))}</textarea>
+        <button class="btn small" id="teams-save">${isSolo() ? "Save (solo play)" : "Save teams"}</button>
         ${playersHtml()}
       </section>
       <section class="card">
@@ -458,6 +460,16 @@ function playersHtml() {
 
 // --- Lobby ------------------------------------------------------------------
 
+function lobbyPeople(teams, players, solo) {
+  if (solo)
+    return `<div class="player-cloud"><h3>${players.length ? `${players.length} playing` : "Waiting for players…"}</h3><div class="chips">${players
+      .map((p) => `<span class="chip">${esc(p.team || p.name)}</span>`)
+      .join("")}</div></div>`;
+  return `<div class="teams-grid">${teams
+    .map((t) => `<div class="team-card"><h3>${esc(t.team)}</h3><ul>${players.filter((p) => p.team === t.team).map((p) => `<li>${esc(p.name)}</li>`).join("")}</ul></div>`)
+    .join("")}</div>`;
+}
+
 function renderLobby() {
   const teams = teamStandings();
   app.innerHTML = `${topbar()}<main class="screen lobby">
@@ -467,14 +479,7 @@ function renderLobby() {
     </div>
     <div class="lobby-grid">
       ${joinBlock(true)}
-      <div class="teams-grid">${teams
-        .map(
-          (t) => `<div class="team-card"><h3>${esc(t.team)}</h3><ul>${Object.values(aud.players)
-            .filter((p) => p.team === t.team)
-            .map((p) => `<li>${esc(p.name)}</li>`)
-            .join("")}</ul></div>`
-        )
-        .join("")}</div>
+      ${lobbyPeople(teams, Object.values(aud.players), isSolo())}
     </div>
     ${
       ballot()
@@ -653,7 +658,7 @@ function revealPanel() {
     ${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}
     <div class="reveal-stats">
       <span>${st.right} of ${st.answered} got it${st.partial ? `, ${st.partial} partly` : ""}</span>
-      ${st.fastest ? `<span>⚡ Fastest: <b>${esc(st.fastest.name)}</b>${st.fastest.team ? ` (${esc(st.fastest.team)})` : ""} in ${st.fastest.secs}s, +${pts(st.fastest.pts)}</span>` : ""}
+      ${st.fastest ? `<span>⚡ Fastest: <b>${esc(st.fastest.name)}</b>${st.fastest.team ? ` ${isSolo() ? "" : `(${esc(st.fastest.team)})`}` : ""} in ${st.fastest.secs}s, +${pts(st.fastest.pts)}</span>` : ""}
     </div>
     ${
       ["list", "bluff", "rare"].includes(qType(q)) && st.top?.length
@@ -667,7 +672,7 @@ function revealPanel() {
             .join("")}</div></div>`
         : ""
     }
-    <div class="team-results">${st.teams
+    <div class="team-results ${isSolo() ? "hidden" : ""}">${st.teams
       .map((t) => `<div class="team-result"><span class="team-name">${esc(t.team)}</span><span class="team-right">${t.right}/${t.size}</span><b>+${pts(t.pts)}</b></div>`)
       .join("")}</div>
   </div>`;
@@ -738,7 +743,7 @@ function standingsHtml(title, { showRound = true } = {}) {
         const thisRound = showRound ? roundQids.reduce((n, id) => n + (aud.revealed.includes(id) ? teamPointsOn(id, t.team).pts : 0), 0) : null;
         return `<div class="standing rank-${t.rank}">
           <span class="rank">${t.rank}</span>
-          <span class="s-name">${esc(t.team)}<em>${t.size} player${t.size === 1 ? "" : "s"}</em></span>
+          <span class="s-name">${esc(t.team)}${isSolo() ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</span>
           <span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span>
           <span class="s-pts">${pts(t.pts)}${thisRound != null ? `<em>+${pts(thisRound)} this round</em>` : ""}</span>
         </div>`;
@@ -747,6 +752,7 @@ function standingsHtml(title, { showRound = true } = {}) {
 }
 
 function mvpHtml(n = 5) {
+  if (isSolo()) return ""; // the standings already are the players
   const rows = standings().slice(0, n);
   if (!rows.length) return "";
   return `<div class="mvp"><h3>MVP race</h3><ol>${rows
@@ -834,8 +840,9 @@ function broadcast() {
     ballotOpen: !!state?.ballotOpen,
     voted: ballotCount(),
     stats: q && state.revealed ? questionStats(qid()) : null,
+    solo: isSolo(),
     teams: game && state ? teamStandings() : [],
-    roundPts: game && state ? Object.fromEntries(aud.teams.map((t) => [t, round().questions.reduce((n, _, i) => n + (aud.revealed.includes(qid(state.r, i)) ? teamPointsOn(qid(state.r, i), t).pts : 0), 0)])) : {},
+    roundPts: game && state ? Object.fromEntries(teamStandings().map(({ team: t }) => [t, round().questions.reduce((n, _, i) => n + (aud.revealed.includes(qid(state.r, i)) ? teamPointsOn(qid(state.r, i), t).pts : 0), 0)])) : {},
     mvp: standings().slice(0, 10),
     players: Object.values(aud.players).map((p) => ({ name: p.name, team: p.team })),
     aud: { on: aud.on, code: aud.code, status: aud.status, join: aud.on ? joinUrl() : "", short: aud.on ? shortUrl() : "", n: playerCount(), answered: q ? questionStats(qid()).answered : 0 },
@@ -868,12 +875,12 @@ function renderBoard() {
     const max = Math.max(1, ...v.teams.map((t) => t.pts));
     return `<h1 class="standings-title">${esc(title)}</h1><div class="standings">${v.teams
       .map(
-        (t) => `<div class="standing rank-${t.rank}"><span class="rank">${t.rank}</span><span class="s-name">${esc(t.team)}<em>${t.size} player${t.size === 1 ? "" : "s"}</em></span><span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span><span class="s-pts">${pts(t.pts)}${showRound ? `<em>+${pts(v.roundPts[t.team] || 0)} this round</em>` : ""}</span></div>`
+        (t) => `<div class="standing rank-${t.rank}"><span class="rank">${t.rank}</span><span class="s-name">${esc(t.team)}${v.solo ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</span><span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span><span class="s-pts">${pts(t.pts)}${showRound ? `<em>+${pts(v.roundPts[t.team] || 0)} this round</em>` : ""}</span></div>`
       )
       .join("")}</div>`;
   };
   const mvpB = (n) =>
-    v.mvp.length
+    v.mvp.length && !v.solo
       ? `<div class="mvp"><h3>MVP race</h3><ol>${v.mvp
           .slice(0, n)
           .map((p) => `<li><span class="rank">${p.rank}</span><span>${esc(p.name)}<em>${esc(p.team)}</em></span><b>${pts(p.pts)}</b></li>`)
@@ -883,9 +890,7 @@ function renderBoard() {
   if (s.screen === "lobby") {
     html = `<main class="screen lobby"><div class="marquee"><div class="marquee-kicker">${esc(v.game.subtitle || "")}</div><h1 class="marquee-title">${esc(v.game.title)}</h1></div>
       ${v.ballotOpen ? `<p class="ballot-live">🗳 Oscars ballot is open on your phone · ${v.voted} voted</p>` : ""}
-      <div class="lobby-grid">${join}<div class="teams-grid">${v.teams
-        .map((t) => `<div class="team-card"><h3>${esc(t.team)}</h3><ul>${v.players.filter((p) => p.team === t.team).map((p) => `<li>${esc(p.name)}</li>`).join("")}</ul></div>`)
-        .join("")}</div></div></main>`;
+      <div class="lobby-grid">${join}${lobbyPeople(v.teams, v.players, v.solo)}</div></main>`;
   } else if (s.screen === "ballot" && v.ballot) {
     html = `<main class="screen standings-screen">${ballotResultsHtml(v.ballot, s.b)}</main>`;
   } else if (s.screen === "round") {
@@ -900,12 +905,12 @@ function renderBoard() {
       ${
         s.revealed
           ? `<div class="reveal">${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}<div class="reveal-stats"><span>${v.stats.right} of ${v.stats.answered} got it${v.stats.partial ? `, ${v.stats.partial} partly` : ""}</span>${
-              v.stats.fastest ? `<span>⚡ Fastest: <b>${esc(v.stats.fastest.name)}</b>${v.stats.fastest.team ? ` (${esc(v.stats.fastest.team)})` : ""} in ${v.stats.fastest.secs}s, +${pts(v.stats.fastest.pts)}</span>` : ""
+              v.stats.fastest ? `<span>⚡ Fastest: <b>${esc(v.stats.fastest.name)}</b>${v.stats.fastest.team ? ` ${v.solo ? "" : `(${esc(v.stats.fastest.team)})`}` : ""} in ${v.stats.fastest.secs}s, +${pts(v.stats.fastest.pts)}</span>` : ""
             }</div>${
               ["list", "bluff", "rare"].includes(q.type) && v.stats.top?.length
                 ? `<div class="guesses">${v.stats.top.map((p) => `<span class="guess ok">${esc(p.name)}${p.hits ? ` · ${p.hits} named` : ""}${p.fooled ? ` · fooled ${p.fooled}` : ""}<b>+${pts(p.pts)}</b></span>`).join("")}</div>`
                 : ""
-            }<div class="team-results">${v.stats.teams.map((t) => `<div class="team-result"><span class="team-name">${esc(t.team)}</span><span class="team-right">${t.right}/${t.size}</span><b>+${pts(t.pts)}</b></div>`).join("")}</div></div>`
+            }<div class="team-results ${v.solo ? "hidden" : ""}">${v.stats.teams.map((t) => `<div class="team-result"><span class="team-name">${esc(t.team)}</span><span class="team-right">${t.right}/${t.size}</span><b>+${pts(t.pts)}</b></div>`).join("")}</div></div>`
           : `<div class="live-big">${esc(v.live || "")}</div>`
       }
     </main>${corner}`;

@@ -1018,23 +1018,6 @@
       ]
     },
     {
-      "title": "Cine2Nerdle Showdown",
-      "blurb": "Single elimination, one player per team, on the big screen. Points by finishing position: 2,000 for the winner, 1,500 for second, 1,000 for third, 500 for fourth.",
-      "time": 30,
-      "questions": [
-        {
-          "type": "manual",
-          "prompt": "Cine2Nerdle tournament. Each team sends one player; the host enters where each team finished.",
-          "places": [
-            2000,
-            1500,
-            1000,
-            500
-          ]
-        }
-      ]
-    },
-    {
       "title": "The Invisibles",
       "blurb": "A famous shot with the people photoshopped out. Type the movie.",
       "time": 40,
