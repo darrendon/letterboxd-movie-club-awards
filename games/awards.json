@@ -1359,7 +1359,7 @@
     },
     {
       "title": "The Invisibles",
-      "blurb": "A famous shot with the people photoshopped out. Type the movie.",
+      "blurb": "A famous shot with the people photoshopped out. Type the movie. Hints on your phone cost you points.",
       "time": 40,
       "questions": [
         {
@@ -1370,6 +1370,20 @@
             "Karate Kid"
           ],
           "image": "media/invisibles-1.png",
+          "hints": [
+            {
+              "label": "Director",
+              "text": "John G. Avildsen"
+            },
+            {
+              "label": "Lead",
+              "text": "Ralph Macchio"
+            },
+            {
+              "label": "Year",
+              "text": "1984"
+            }
+          ],
           "reveal": "media/invisibles-1-reveal.png"
         },
         {
@@ -1385,6 +1399,20 @@
           ],
           "exact": true,
           "image": "media/invisibles-2.png",
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Steven Spielberg"
+            },
+            {
+              "label": "Lead",
+              "text": "Henry Thomas"
+            },
+            {
+              "label": "Year",
+              "text": "1982"
+            }
+          ],
           "reveal": "media/invisibles-2-reveal.png"
         },
         {
@@ -1396,6 +1424,20 @@
             "Midsummer"
           ],
           "image": "media/invisibles-3.png",
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Ari Aster"
+            },
+            {
+              "label": "Lead",
+              "text": "Florence Pugh"
+            },
+            {
+              "label": "Year",
+              "text": "2019"
+            }
+          ],
           "reveal": "media/invisibles-3-reveal.png"
         },
         {
@@ -1407,6 +1449,20 @@
             "Good Fellas"
           ],
           "image": "media/invisibles-4.png",
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Martin Scorsese"
+            },
+            {
+              "label": "Lead",
+              "text": "Ray Liotta"
+            },
+            {
+              "label": "Year",
+              "text": "1990"
+            }
+          ],
           "reveal": "media/invisibles-4-reveal.png"
         },
         {
@@ -1414,6 +1470,20 @@
           "prompt": "Which movie is this?",
           "answer": "Juno",
           "image": "media/invisibles-5.png",
+          "hints": [
+            {
+              "label": "Director",
+              "text": "Jason Reitman"
+            },
+            {
+              "label": "Lead",
+              "text": "Elliot Page"
+            },
+            {
+              "label": "Year",
+              "text": "2007"
+            }
+          ],
           "reveal": "media/invisibles-5-reveal.png"
         }
       ]

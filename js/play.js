@@ -53,7 +53,8 @@ let formKey = "";
 let lastPhase = null;
 let listSent = { qid: null, items: [] }; // titles this phone has sent on a name-as-many question
 let voted = load()?.voted || {}; // ballot: code -> picks
-const hintsTaken = {}; // qid -> how many hints this phone has opened
+const hintsTaken = {}; // qid -> list of hint indexes this phone has opened
+const hintCount = (qid) => (hintsTaken[qid] || []).length;
 const starsHtml = (n) => "★".repeat(Math.floor(n)) + (n % 1 ? "½" : "");
 const firstSeen = {}; // qid -> when this phone first saw the question open
 const timeFor = {}; // qid -> seconds
@@ -147,7 +148,7 @@ function sendAnswer(text, extra = {}) {
   const keep = Object.entries(me.last || {}).slice(-5);
   me.last = Object.fromEntries([...keep, [q.qid, text]]);
   store();
-  const msg = { t: "answer", id: me.id, qid: q.qid, text, hints: hintsTaken[q.qid] || 0, ...extra };
+  const msg = { t: "answer", id: me.id, qid: q.qid, text, hints: hintCount(q.qid), ...extra };
   relay.publish(topic + "/h", msg);
   clearInterval(resendTimer);
   let tries = 0;
@@ -324,7 +325,7 @@ function worthNow() {
   const q = view?.q;
   if (!q) return 0;
   const k = clockKey(q);
-  const w = Math.min(speedPoints(Date.now() - (firstSeen[k] || Date.now()), timeFor[k] || DEFAULT_TIME), MAX_POINTS - (hintsTaken[q.qid] || 0) * HINT_COST);
+  const w = Math.min(speedPoints(Date.now() - (firstSeen[k] || Date.now()), timeFor[k] || DEFAULT_TIME), MAX_POINTS - hintCount(q.qid) * HINT_COST);
   return q.double ? w * 2 : w;
 }
 function secondsLeft() {
@@ -353,7 +354,7 @@ function renderForm(mine) {
     else if (mine?.g) key = "locked:" + q.qid;
     else if (pending?.qid === q.qid) key = "sending:" + q.qid;
     else if (q.type === "order") key = "order:" + q.qid + ":" + (ordered?.qid === q.qid ? ordered.list.join("|") : "");
-    else if (q.type === "text" || q.type === "rare") key = "text:" + q.qid + ":" + (hintsTaken[q.qid] || 0);
+    else if (q.type === "text" || q.type === "rare") key = "text:" + q.qid + ":" + (hintsTaken[q.qid] || []).join("");
     else key = "choices:" + q.qid + ":" + (picked?.qid === q.qid ? picked.text : "");
   } else if (q && !q.open && !q.revealed) key = "closed:" + q.qid;
   if (key === formKey) return updateWorth();
@@ -471,7 +472,7 @@ function renderForm(mine) {
     document.getElementById("pp-lock").onclick = () => done && sendAnswer(list.join(ORDER_SEP));
   } else if (key.startsWith("text")) {
     const hints = q.hints || [];
-    const taken = hintsTaken[q.qid] || 0;
+    const taken = hintsTaken[q.qid] || [];
     const draft = el.querySelector("#pp-text")?.value || "";
     el.innerHTML = `<form class="pp-form" id="pp-ans" autocomplete="off">
       <label for="pp-text">Your answer <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
@@ -480,13 +481,12 @@ function renderForm(mine) {
       ${
         hints.length
           ? `<div class="pp-hints">${hints
-              .slice(0, taken)
-              .map((h) => `<p class="pp-hint"><b>${esc(h.label)}:</b> ${esc(h.text)}</p>`)
-              .join("")}${
-              taken < hints.length
-                ? `<button type="button" class="btn small ghost" id="pp-hint">💡 ${taken ? "Another hint" : "Get a hint"} (${esc(hints[taken].label)}) · max drops to ${pts(MAX_POINTS - (taken + 1) * HINT_COST)}</button>`
-                : ""
-            }</div>`
+              .map((h, i) =>
+                taken.includes(i)
+                  ? `<p class="pp-hint"><b>${esc(h.label)}:</b> ${esc(h.text)}</p>`
+                  : `<button type="button" class="btn small ghost pp-hint-btn" data-hint="${i}">💡 ${esc(h.label)} · −${pts(HINT_COST)} off the max</button>`
+              )
+              .join("")}<p class="small">Each hint you open lowers the most you can earn here by ${pts(HINT_COST)}${taken.length ? ` (now ${pts(MAX_POINTS - taken.length * HINT_COST)})` : ""}.</p></div>`
           : ""
       }
       <p class="small">${q.type === "rare" ? `Pick something nobody else will: ${pts(1000)} if you're the only one with it, less the more people match you.` : "Spelling doesn't have to be perfect. Last names are fine for people."}</p>
@@ -498,10 +498,12 @@ function renderForm(mine) {
       document.getElementById("pp-text").blur();
       sendAnswer(text);
     };
-    document.getElementById("pp-hint")?.addEventListener("click", () => {
-      hintsTaken[q.qid] = (hintsTaken[q.qid] || 0) + 1;
-      render();
-    });
+    for (const b of el.querySelectorAll(".pp-hint-btn"))
+      b.addEventListener("click", () => {
+        const list = hintsTaken[q.qid] || [];
+        if (!list.includes(Number(b.dataset.hint))) hintsTaken[q.qid] = [...list, Number(b.dataset.hint)];
+        render();
+      });
   } else if (key.startsWith("reading")) {
     el.innerHTML = `<div class="pp-locked">📖 Listen up<span class="small">The host is reading the reviews. The clock starts when they're done.</span></div>`;
   } else if (key.startsWith("locked") || key.startsWith("sending")) {
