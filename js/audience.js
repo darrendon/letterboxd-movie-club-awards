@@ -124,7 +124,7 @@ export function speedPoints(ms, seconds = DEFAULT_TIME) {
 export const TYPES = ["choice", "order", "text", "bluff", "list", "rare", "manual"];
 export const qType = (q) => (TYPES.includes(q?.type) ? q.type : "choice");
 export const RARE_MAX = 1000; // a one-of-a-kind valid answer
-export const FOOL_POINTS = 500;
+export const FOOL_POINTS = 250; // per player who picks your bluff
 export const HINT_COST = 250; // each hint taken on a phone lowers that player's ceiling by this much // per player who fell for your bluff
 
 // The same shuffled order for an ordering question on the host, the board and every phone.
@@ -398,18 +398,28 @@ function handle(m) {
         e.retry = null;
       }
     } else if (type === "bluff") {
+      // Pick phase: everyone picks as many options as there are real films (usually four).
       const e = (book[m.id] ||= { text: "", key: "", sp: 0, ok: false, frac: 0, at: 0, team: p.team, fooled: 0 });
-      if (e.text) return publishSoon(); // one pick each
-      if (e.bluffKey && answerKey(text) === e.bluffKey) return publishSoon(); // can't pick your own
-      const opt = bluffOptions(c.qid, c.q).find((o) => o.text === text);
-      if (!opt) return publishSoon();
-      e.text = text;
-      e.key = answerKey(text);
+      if (e.text) return publishSoon(); // one set of picks each
+      const options = bluffOptions(c.qid, c.q);
+      const want = Math.min((c.q.items || []).length, options.length);
+      const picks = [...new Set((Array.isArray(m.picks) ? m.picks : String(m.text || "").split(ORDER_SEP)).map((x) => String(x).trim()))].filter((x) => options.some((o) => o.text === x));
+      if (picks.length !== want) return publishSoon();
+      if (e.bluffKey && picks.some((x) => answerKey(x) === e.bluffKey)) return publishSoon(); // can't pick your own
+      let right = 0;
+      for (const x of picks) {
+        const opt = options.find((o) => o.text === x);
+        if (opt.real) right++;
+        else for (const by of opt.by) if (book[by] && by !== m.id) book[by].fooled = (book[by].fooled || 0) + 1;
+      }
+      e.picks = picks;
+      e.right = right;
+      e.text = picks.join(", ");
+      e.key = answerKey(e.text);
       e.sp = sp;
       e.at = now - opened;
-      e.ok = !!opt.real;
-      e.frac = e.ok ? 1 : 0;
-      if (!opt.real) for (const by of opt.by) if (book[by] && by !== m.id) book[by].fooled = (book[by].fooled || 0) + 1;
+      e.ok = right === want;
+      e.frac = want ? right / want : 0;
     } else {
       if (book[m.id]) return publishSoon(); // one answer each
       let g;
@@ -494,7 +504,7 @@ export function pointsFor(g, double = false, qid = current?.qid) {
   let pts;
   if (type === "list") pts = (g.hits?.length || 0) * (Number(q.each) || 100);
   else if (type === "rare") pts = g.ok ? rarePoints(sameAnswerCount(qid, g.key)) : 0;
-  else if (type === "bluff") pts = (g.ok ? g.sp : 0) + (g.fooled || 0) * FOOL_POINTS;
+  else if (type === "bluff") pts = g.sp * (g.frac || 0) + (g.fooled || 0) * FOOL_POINTS;
   else if (type === "manual") pts = 0;
   else pts = g.sp * (g.ok ? 1 : g.frac || 0);
   return Math.round((pts * mult) / 10) * 10;
@@ -748,7 +758,7 @@ function publishNow() {
       g: mine ? (revealed ? [mine.ok ? 1 : 0, pointsFor(mine, c.double, c.qid), mine.text] : mine.text || mine.hits ? 1 : 0) : 0,
       l: last ? [last.ok ? 1 : 0, pointsFor(last, lastDouble, lastQid)] : null,
       // Special rounds: what this phone needs to know mid-question.
-      x: mine ? { hits: mine.hits || null, bluff: mine.bluff || null, retry: !mine.bluff ? mine.retry || null : null, fooled: mine.fooled || 0, hints: mine.hints || 0 } : null,
+      x: mine ? { hits: mine.hits || null, bluff: mine.bluff || null, retry: !mine.bluff ? mine.retry || null : null, fooled: mine.fooled || 0, hints: mine.hints || 0, picks: revealed ? mine.picks || null : null, right: mine.right || 0 } : null,
       v: aud.votes[r.id] ? 1 : 0,
     };
   }
@@ -786,6 +796,7 @@ function publishNow() {
           choices: type === "choice" ? q.choices : null,
           items: type === "order" ? shownOrder(q, c.qid) : null,
           options: type === "bluff" && c.phase === "pick" ? bluffOptions(c.qid, q).map((o) => o.text) : null,
+          need: type === "bluff" ? (q.items || []).length : null,
           each: type === "list" ? Number(q.each) || 100 : null,
           ends: q.ends || null,
           hint: q.hint || null,

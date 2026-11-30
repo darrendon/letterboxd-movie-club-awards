@@ -272,8 +272,8 @@ function revealHtml(mine) {
     line = `<p class="pp-res ${n ? "ok" : "none"}">You named <strong>${n}</strong>${n ? `: ${esc(x.hits.join(", "))}` : ""} <strong>+${pts(g?.[1] || 0)}</strong></p>`;
   } else if (type === "bluff") {
     const parts = [];
-    if (g?.[0]) parts.push(`✓ you found a real one`);
-    else if (g) parts.push(`✗ “${esc(g[2])}” was a bluff`);
+    const need = (String(view.answer).split(", ") || []).length;
+    if (x.picks) parts.push(`${x.right === need ? "✓" : x.right ? "◐" : "✗"} you found ${x.right} of ${need} real ones`);
     if (x.fooled) parts.push(`😈 your bluff “${esc(x.bluff)}” fooled ${x.fooled}`);
     else if (x.bluff) parts.push(`your bluff “${esc(x.bluff)}” fooled nobody`);
     line = `<p class="pp-res ${(g?.[1] || 0) > 0 ? "ok" : "no"}">${parts.join(" · ") || "You sat this one out."} <strong>+${pts(g?.[1] || 0)}</strong></p>`;
@@ -358,14 +358,38 @@ function renderForm(mine) {
   } else if (q && !q.open && !q.revealed) key = "closed:" + q.qid;
   if (key === formKey) return updateWorth();
   formKey = key;
-  if (key.startsWith("choices") || key.startsWith("options")) {
-    const sel = picked?.qid === q.qid ? picked.text : null;
-    const list = key.startsWith("options") ? q.options || [] : q.choices;
+  if (key.startsWith("options")) {
+    const list = q.options || [];
+    const need = Math.min(q.need || 4, list.length);
+    const sel = picked?.qid === q.qid && Array.isArray(picked.list) ? picked.list : [];
     const myBluff = mine?.x?.bluff;
+    const done = sel.length === need;
     el.innerHTML = `<div class="pp-form">
-      <label>${key.startsWith("options") ? "Which one is really in the Top 4?" : "Pick one"} <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
+      <label>Pick the ${need} you think are really in the Top ${need} <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
       <div class="pp-choices">${list
-        .map((c, i) => `<button class="pp-choice ${sel === c ? "on" : ""} ${c === myBluff ? "mine" : ""}" data-i="${i}" ${c === myBluff ? "disabled" : ""}><span>${String.fromCharCode(65 + i)}</span>${esc(c)}${c === myBluff ? " <em>(yours)</em>" : ""}</button>`)
+        .map((c, i) => `<button class="pp-choice ${sel.includes(c) ? "on" : ""} ${c === myBluff ? "mine" : ""}" data-i="${i}" ${c === myBluff ? "disabled" : ""}><span>${sel.includes(c) ? "✓" : String.fromCharCode(65 + i)}</span>${esc(c)}${c === myBluff ? " <em>(yours)</em>" : ""}</button>`)
+        .join("")}</div>
+      <button class="btn primary big" id="pp-lock" ${done ? "" : "disabled"}>${done ? "Lock in these " + need : `${sel.length} of ${need} picked`}</button>
+    </div>`;
+    for (const b of el.querySelectorAll(".pp-choice")) {
+      b.onclick = () => {
+        const cur = [...sel];
+        const c = list[Number(b.dataset.i)];
+        const i = cur.indexOf(c);
+        if (i >= 0) cur.splice(i, 1);
+        else if (cur.length < need) cur.push(c);
+        picked = { qid: q.qid, list: cur, text: cur.join("|") };
+        render();
+      };
+    }
+    document.getElementById("pp-lock").onclick = () => done && sendAnswer(sel.join(ORDER_SEP), { picks: sel });
+  } else if (key.startsWith("choices")) {
+    const sel = picked?.qid === q.qid ? picked.text : null;
+    const list = q.choices;
+    el.innerHTML = `<div class="pp-form">
+      <label>Pick one <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
+      <div class="pp-choices">${list
+        .map((c, i) => `<button class="pp-choice ${sel === c ? "on" : ""}" data-i="${i}"><span>${String.fromCharCode(65 + i)}</span>${esc(c)}</button>`)
         .join("")}</div>
       <button class="btn primary big" id="pp-lock" ${sel ? "" : "disabled"}>${sel ? `Lock in “${esc(sel)}”` : "Tap an answer"}</button>
     </div>`;
@@ -482,7 +506,7 @@ function renderForm(mine) {
     el.innerHTML = `<div class="pp-locked">📖 Listen up<span class="small">The host is reading the reviews. The clock starts when they're done.</span></div>`;
   } else if (key.startsWith("locked") || key.startsWith("sending")) {
     const text = pending?.text || me.last?.[q.qid] || "";
-    const shown = q.type === "order" ? `<ol class="pp-order-answer">${text.split(ORDER_SEP).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : `<strong>${esc(text)}</strong>`;
+    const shown = q.type === "order" || q.type === "bluff" ? `<ol class="pp-order-answer">${text.split(ORDER_SEP).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : `<strong>${esc(text)}</strong>`;
     el.innerHTML = `<div class="pp-locked">${key.startsWith("sending") ? "Sending…" : "🔒 Locked in"}${text ? shown : ""}<span class="small">You'll find out when the answer is revealed on the TV.</span></div>`;
   } else if (key.startsWith("closed")) {
     el.innerHTML = `<div class="pp-locked">⏱ Time's up<span class="small">Eyes on the TV for the answer.</span></div>`;

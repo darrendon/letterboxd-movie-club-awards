@@ -542,7 +542,7 @@
     },
     {
       "title": "Fake Top 4",
-      "blurb": "A member's Letterboxd Top 4. First everyone writes a film that could be in it. Then the real films and everyone's fakes get mixed up, and you pick one you think is real. 500 points for every player who falls for your fake.",
+      "blurb": "A member's Letterboxd Top 4. First everyone writes one film that could be in it. Then the real four and everyone's fakes get shuffled together, and you pick the four you think are real. 250 points for every player who falls for your fake.",
       "time": 45,
       "questions": [
         {
@@ -554,7 +554,7 @@
             "Tangled",
             "Inception"
           ],
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "hint": "A quarter of your speed points for each real one you pick, and 250 for every player who falls for your bluff.",
           "posters": [
             "media/top4/tracie220-1.jpg",
             "media/top4/tracie220-2.jpg",
@@ -571,7 +571,7 @@
             "Tangled",
             "Lilo & Stitch"
           ],
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "hint": "A quarter of your speed points for each real one you pick, and 250 for every player who falls for your bluff.",
           "posters": [
             "media/top4/hope003-1.jpg",
             "media/top4/hope003-2.jpg",
@@ -588,7 +588,7 @@
             "Puss in Boots: The Last Wish",
             "The Muppets"
           ],
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "hint": "A quarter of your speed points for each real one you pick, and 250 for every player who falls for your bluff.",
           "posters": [
             "media/top4/darren-1.jpg",
             "media/top4/darren-2.jpg",
@@ -605,7 +605,7 @@
             "Oldboy",
             "Spider-Man 2"
           ],
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "hint": "A quarter of your speed points for each real one you pick, and 250 for every player who falls for your bluff.",
           "posters": [
             "media/top4/majinjuan-1.jpg",
             "media/top4/majinjuan-2.jpg",
@@ -622,7 +622,7 @@
             "Blue Velvet",
             "It's a Wonderful Life"
           ],
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "hint": "A quarter of your speed points for each real one you pick, and 250 for every player who falls for your bluff.",
           "posters": [
             "media/top4/cartersmiff-1.jpg",
             "media/top4/cartersmiff-2.jpg",
@@ -835,327 +835,54 @@
         },
         {
           "type": "rare",
-          "prompt": "Name a Marvel movie.",
+          "prompt": "Name a film directed by Quentin Tarantino.",
           "items": [
-            "Iron Man",
-            "The Incredible Hulk",
-            "Iron Man 2",
-            "Thor",
-            "Captain America: The First Avenger",
-            "The Avengers",
-            "Iron Man 3",
-            "Thor: The Dark World",
-            "Captain America: The Winter Soldier",
-            "Guardians of the Galaxy",
-            "Avengers: Age of Ultron",
-            "Ant-Man",
-            "Captain America: Civil War",
-            "Doctor Strange",
-            "Guardians of the Galaxy Vol. 2",
-            "Spider-Man: Homecoming",
-            "Thor: Ragnarok",
-            "Black Panther",
-            "Avengers: Infinity War",
-            "Ant-Man and the Wasp",
-            "Captain Marvel",
-            "Avengers: Endgame",
-            "Spider-Man: Far From Home",
-            "Black Widow",
-            "Shang-Chi and the Legend of the Ten Rings",
-            "Eternals",
-            "Spider-Man: No Way Home",
-            "Doctor Strange in the Multiverse of Madness",
-            "Thor: Love and Thunder",
-            "Black Panther: Wakanda Forever",
-            "Ant-Man and the Wasp: Quantumania",
-            "Guardians of the Galaxy Vol. 3",
-            "The Marvels",
-            "Deadpool & Wolverine",
-            "Captain America: Brave New World",
-            "Thunderbolts*",
-            "The Fantastic Four: First Steps",
-            "Spider-Man",
-            "Spider-Man 2",
-            "Spider-Man 3",
-            "The Amazing Spider-Man",
-            "The Amazing Spider-Man 2",
-            "Spider-Man: Into the Spider-Verse",
-            "Spider-Man: Across the Spider-Verse",
-            "Venom",
-            "Venom: Let There Be Carnage",
-            "Venom: The Last Dance",
-            "Morbius",
-            "Madame Web",
-            "Kraven the Hunter",
-            "X-Men",
-            "X2",
-            "X-Men: The Last Stand",
-            "X-Men Origins: Wolverine",
-            "X-Men: First Class",
-            "The Wolverine",
-            "X-Men: Days of Future Past",
-            "Deadpool",
-            "X-Men: Apocalypse",
-            "Logan",
-            "Deadpool 2",
-            "Dark Phoenix",
-            "The New Mutants",
-            "Fantastic Four",
-            "Fantastic Four: Rise of the Silver Surfer",
-            "Fant4stic",
-            "Daredevil",
-            "Elektra",
-            "Blade",
-            "Blade II",
-            "Blade: Trinity",
-            "Hulk",
-            "Ghost Rider",
-            "Ghost Rider: Spirit of Vengeance",
-            "The Punisher",
-            "Punisher: War Zone",
-            "Howard the Duck"
+            "Reservoir Dogs",
+            "Pulp Fiction",
+            "Jackie Brown",
+            "Kill Bill: Vol. 1",
+            "Kill Bill: Vol. 2",
+            "Death Proof",
+            "Inglourious Basterds",
+            "Django Unchained",
+            "The Hateful Eight",
+            "Once Upon a Time in Hollywood"
           ],
           "aliases": {
-            "The Incredible Hulk": [
-              "Incredible Hulk"
+            "Kill Bill: Vol. 1": [
+              "Kill Bill",
+              "Kill Bill 1",
+              "Kill Bill Volume 1",
+              "Kill Bill Vol 1",
+              "Kill Bill: The Whole Bloody Affair"
             ],
-            "Captain America: The First Avenger": [
-              "Captain America",
-              "The First Avenger",
-              "First Avenger"
+            "Kill Bill: Vol. 2": [
+              "Kill Bill 2",
+              "Kill Bill Volume 2",
+              "Kill Bill Vol 2"
             ],
-            "The Avengers": [
-              "Avengers",
-              "Avengers Assemble",
-              "Avengers 1"
+            "Death Proof": [
+              "Grindhouse",
+              "Deathproof"
             ],
-            "Thor: The Dark World": [
-              "Dark World",
-              "Thor 2"
+            "Inglourious Basterds": [
+              "Inglorious Bastards",
+              "Inglorious Basterds",
+              "Inglourious Bastards",
+              "Basterds"
             ],
-            "Captain America: The Winter Soldier": [
-              "Winter Soldier",
-              "Captain America 2"
+            "Django Unchained": [
+              "Django"
             ],
-            "Guardians of the Galaxy": [
-              "Guardians",
-              "GOTG",
-              "Guardians of the Galaxy 1"
+            "The Hateful Eight": [
+              "Hateful Eight",
+              "The Hateful 8",
+              "Hateful 8"
             ],
-            "Avengers: Age of Ultron": [
-              "Age of Ultron",
-              "Avengers 2"
-            ],
-            "Ant-Man": [
-              "Antman",
-              "Ant Man"
-            ],
-            "Captain America: Civil War": [
-              "Civil War",
-              "Captain America 3"
-            ],
-            "Doctor Strange": [
-              "Dr Strange",
-              "Dr. Strange"
-            ],
-            "Guardians of the Galaxy Vol. 2": [
-              "Guardians of the Galaxy 2",
-              "Guardians 2",
-              "GOTG 2",
-              "Guardians Vol 2"
-            ],
-            "Spider-Man: Homecoming": [
-              "Homecoming",
-              "Spiderman Homecoming"
-            ],
-            "Thor: Ragnarok": [
-              "Ragnarok",
-              "Thor 3"
-            ],
-            "Avengers: Infinity War": [
-              "Infinity War",
-              "Avengers 3"
-            ],
-            "Ant-Man and the Wasp": [
-              "Antman and the Wasp",
-              "Ant Man and the Wasp",
-              "Ant-Man 2"
-            ],
-            "Avengers: Endgame": [
-              "Endgame",
-              "End Game",
-              "Avengers 4"
-            ],
-            "Spider-Man: Far From Home": [
-              "Far From Home",
-              "Spiderman Far From Home"
-            ],
-            "Shang-Chi and the Legend of the Ten Rings": [
-              "Shang-Chi",
-              "Shang Chi",
-              "Shangchi"
-            ],
-            "Spider-Man: No Way Home": [
-              "No Way Home",
-              "Spiderman No Way Home"
-            ],
-            "Doctor Strange in the Multiverse of Madness": [
-              "Multiverse of Madness",
-              "Doctor Strange 2",
-              "Dr Strange 2"
-            ],
-            "Thor: Love and Thunder": [
-              "Love and Thunder",
-              "Thor 4"
-            ],
-            "Black Panther: Wakanda Forever": [
-              "Wakanda Forever",
-              "Black Panther 2"
-            ],
-            "Ant-Man and the Wasp: Quantumania": [
-              "Quantumania",
-              "Ant-Man 3",
-              "Antman 3"
-            ],
-            "Guardians of the Galaxy Vol. 3": [
-              "Guardians of the Galaxy 3",
-              "Guardians 3",
-              "GOTG 3",
-              "Guardians Vol 3"
-            ],
-            "Deadpool & Wolverine": [
-              "Deadpool and Wolverine",
-              "Deadpool 3"
-            ],
-            "Captain America: Brave New World": [
-              "Brave New World",
-              "Captain America 4"
-            ],
-            "Thunderbolts*": [
-              "Thunderbolts",
-              "The New Avengers",
-              "New Avengers"
-            ],
-            "The Fantastic Four: First Steps": [
-              "Fantastic Four First Steps",
-              "First Steps",
-              "Fantastic 4 First Steps"
-            ],
-            "Spider-Man": [
-              "Spiderman",
-              "Spider-Man 1",
-              "Spiderman 1",
-              "Spider-Man 2002"
-            ],
-            "Spider-Man 2": [
-              "Spiderman 2"
-            ],
-            "Spider-Man 3": [
-              "Spiderman 3"
-            ],
-            "The Amazing Spider-Man": [
-              "Amazing Spider-Man",
-              "Amazing Spiderman"
-            ],
-            "The Amazing Spider-Man 2": [
-              "Amazing Spider-Man 2",
-              "Amazing Spiderman 2"
-            ],
-            "Spider-Man: Into the Spider-Verse": [
-              "Into the Spider-Verse",
-              "Spider-Verse",
-              "Spiderverse",
-              "Into the Spiderverse"
-            ],
-            "Spider-Man: Across the Spider-Verse": [
-              "Across the Spider-Verse",
-              "Across the Spiderverse",
-              "Spider-Verse 2",
-              "Spiderverse 2"
-            ],
-            "Venom: Let There Be Carnage": [
-              "Let There Be Carnage",
-              "Venom 2"
-            ],
-            "Venom: The Last Dance": [
-              "The Last Dance",
-              "Venom 3"
-            ],
-            "X-Men": [
-              "X Men",
-              "Xmen",
-              "X-Men 1"
-            ],
-            "X2": [
-              "X2: X-Men United",
-              "X-Men 2",
-              "X-Men United",
-              "X Men 2"
-            ],
-            "X-Men: The Last Stand": [
-              "The Last Stand",
-              "X-Men 3",
-              "X Men 3"
-            ],
-            "X-Men Origins: Wolverine": [
-              "Wolverine Origins",
-              "X-Men Origins",
-              "Origins Wolverine"
-            ],
-            "X-Men: First Class": [
-              "First Class"
-            ],
-            "The Wolverine": [
-              "Wolverine"
-            ],
-            "X-Men: Days of Future Past": [
-              "Days of Future Past"
-            ],
-            "X-Men: Apocalypse": [
-              "Apocalypse",
-              "X Men Apocalypse"
-            ],
-            "The New Mutants": [
-              "New Mutants"
-            ],
-            "Fantastic Four": [
-              "Fantastic 4",
-              "Fantastic Four 2005",
-              "The Fantastic Four"
-            ],
-            "Fantastic Four: Rise of the Silver Surfer": [
-              "Rise of the Silver Surfer",
-              "Silver Surfer",
-              "Fantastic Four 2"
-            ],
-            "Fant4stic": [
-              "Fantastic Four 2015",
-              "Fantastic Four reboot"
-            ],
-            "Blade II": [
-              "Blade 2"
-            ],
-            "Blade: Trinity": [
-              "Blade 3",
-              "Blade Trinity"
-            ],
-            "Hulk": [
-              "Hulk 2003",
-              "The Hulk"
-            ],
-            "Ghost Rider: Spirit of Vengeance": [
-              "Spirit of Vengeance",
-              "Ghost Rider 2"
-            ],
-            "The Punisher": [
-              "Punisher"
-            ],
-            "Punisher: War Zone": [
-              "War Zone"
-            ],
-            "Dark Phoenix": [
-              "X-Men: Dark Phoenix",
-              "X Men Dark Phoenix"
+            "Once Upon a Time in Hollywood": [
+              "Once Upon a Time in Hollywood (2019)",
+              "OUATIH",
+              "Once Upon a Time... in Hollywood"
             ]
           }
         },

@@ -331,7 +331,7 @@ function liveLine() {
   const book = aud.books[qid()] || {};
   const n = playerCount();
   if (t === "bluff" && state.phase === "write") return `${Object.values(book).filter((g) => g.bluff).length} of ${n} bluffs in`;
-  if (t === "bluff") return `${Object.values(book).filter((g) => g.text).length} of ${n} picked`;
+  if (t === "bluff") return `${Object.values(book).filter((g) => g.picks).length} of ${n} picked`;
   if (t === "list") return `${Object.values(book).reduce((a, g) => a + (g.hits?.length || 0), 0)} titles named by ${Object.keys(book).length} players`;
   return `${questionStats(qid()).answered} of ${n} locked in`;
 }
@@ -601,6 +601,7 @@ function questionBody(q, { showAnswer, counts, items, groups, options, phase, st
   }
   if (type === "bluff") {
     if (phase === "write" && !showAnswer) return `${extras}<div class="text-blank">Everyone types one film they think is in this Top 4. Fool the room: ${pts(FOOL_POINTS)} points for every player who picks your fake.</div>`;
+    const need = (q.items || []).length;
     const opts = options || [];
     // Optional poster images for the real films, shown on the reveal; a missing file just doesn't show.
     const posters =
@@ -608,6 +609,7 @@ function questionBody(q, { showAnswer, counts, items, groups, options, phase, st
         ? `<div class="posters">${q.posters.map((src) => `<img src="${esc(src)}" alt="" onerror="this.remove()">`).join("")}</div>`
         : "";
     return `${extras}${posters}
+      ${!showAnswer ? `<p class="hint">Pick the ${need} you think are real. Each right pick is worth a quarter of your speed points.</p>` : ""}
       <div class="choices bluff-grid">${opts
         .map((o, i) => {
           const right = showAnswer && o.real;
@@ -656,7 +658,7 @@ function questionExtras() {
       text: o.text,
       real: o.real,
       byNames: o.by.map((pid) => aud.players[pid]?.name || "?"),
-      picks: Object.values(book).filter((g) => g.text === o.text).length,
+      picks: Object.values(book).filter((g) => g.picks?.includes(o.text)).length,
     }));
   }
   if (t === "list") {

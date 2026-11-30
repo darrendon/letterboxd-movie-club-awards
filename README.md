@@ -19,7 +19,7 @@ While everyone is still eating, press **V** in the lobby (or the **Open ballot**
 
 - A right answer is worth **1,000 points** if it's locked in right away, dropping to **100** as the clock runs out (30 seconds by default). Wrong answers and no answer are worth 0.
 - Ordering questions give partial credit: each item in the right slot earns a quarter (or a third, or a fifth) of the points.
-- **Fake Top 4** (bluff): everyone first writes a film that could be in the member's Top 4. Then the real four and everyone's fakes are shuffled together and everyone picks one. A real pick earns speed points, and every player who falls for your fake earns you **500**. You can't pick your own fake, and if your bluff is really in the Top 4 the phone tells you so and asks for another.
+- **Fake Top 4** (bluff): everyone first writes a film that could be in the member's Top 4. Then the real four and everyone's fakes are shuffled together and everyone picks four. Each real pick earns a quarter of your speed points, and every player who picks your fake earns you **250**. You can't pick your own fake, and if your bluff is really in the Top 4 the phone tells you so and asks for another.
 - **Roll Credits** (name as many as you can): every title you type is sent straight away and checked against the list; each new one is worth **100**, however fast. The phone shows what has counted.
 - **Nobody Else** (rare answer): a right answer is worth 1,000 divided by the number of players who gave the same answer (1,000 alone, 500 if two of you, 330 for three), minimum 100. Wrong answers are 0.
 - A `manual` question (for a tournament played on the TV) lets the host enter where each team finished; it needs teams to be set up.
