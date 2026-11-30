@@ -196,6 +196,9 @@ export function checkText(q, text) {
       continue;
     }
     if (guess === a) return true;
+    // A typo is forgiven, but "Iron Man 2" is not a typo for "Iron Man": trailing numbers must agree.
+    const tail = (x) => (x.match(/\d+$/) || [""])[0];
+    if (tail(guess) !== tail(a)) continue;
     if (a.length >= 5 && editDistance(guess, a) <= Math.max(1, Math.floor(a.length / 6))) return true;
   }
   return false;
@@ -203,6 +206,9 @@ export function checkText(q, text) {
 
 // Which of a list of accepted answers does this text match? Returns the item or null.
 export function matchItem(text, items, aliases = {}) {
+  // An exact match (ignoring case and punctuation) beats a fuzzy one anywhere in the list.
+  const guess = answerKey(text);
+  for (const it of items || []) if ([it, ...(aliases[it] || [])].some((a) => answerKey(a) === guess)) return it;
   for (const it of items || []) {
     const alts = [it, ...(aliases[it] || [])];
     if (checkText({ answer: it, accept: alts.slice(1), exact: true }, text)) return it;
@@ -383,10 +389,14 @@ function handle(m) {
     } else if (type === "bluff" && c.phase === "write") {
       if (book[m.id]?.bluff) return publishSoon();
       const e = (book[m.id] ||= { text: "", key: "", sp: 0, ok: false, frac: 0, at: 0, team: p.team, fooled: 0 });
-      e.bluff = text;
-      e.bluffKey = answerKey(text);
-      // A "bluff" that is actually one of the real answers counts as a free correct pick later.
-      e.bluffReal = matchItem(text, c.q.items, c.q.aliases);
+      // A "bluff" that is really in the Top 4 isn't a bluff: the phone is told to try another.
+      if (matchItem(text, c.q.items, c.q.aliases)) {
+        e.retry = text;
+      } else {
+        e.bluff = text;
+        e.bluffKey = answerKey(text);
+        e.retry = null;
+      }
     } else if (type === "bluff") {
       const e = (book[m.id] ||= { text: "", key: "", sp: 0, ok: false, frac: 0, at: 0, team: p.team, fooled: 0 });
       if (e.text) return publishSoon(); // one pick each
@@ -441,7 +451,7 @@ export function bluffOptions(qid, q) {
   const real = (q.items || []).map((t) => ({ text: t, real: true, by: [] }));
   const fakes = new Map();
   for (const [id, e] of Object.entries(book)) {
-    if (!e.bluff || e.bluffReal) continue;
+    if (!e.bluff) continue;
     const k = e.bluffKey;
     if (!fakes.has(k)) fakes.set(k, { text: e.bluff, real: false, by: [] });
     fakes.get(k).by.push(id);
@@ -738,7 +748,7 @@ function publishNow() {
       g: mine ? (revealed ? [mine.ok ? 1 : 0, pointsFor(mine, c.double, c.qid), mine.text] : mine.text || mine.hits ? 1 : 0) : 0,
       l: last ? [last.ok ? 1 : 0, pointsFor(last, lastDouble, lastQid)] : null,
       // Special rounds: what this phone needs to know mid-question.
-      x: mine ? { hits: mine.hits || null, bluff: mine.bluff || null, fooled: mine.fooled || 0, hints: mine.hints || 0 } : null,
+      x: mine ? { hits: mine.hits || null, bluff: mine.bluff || null, retry: !mine.bluff ? mine.retry || null : null, fooled: mine.fooled || 0, hints: mine.hints || 0 } : null,
       v: aud.votes[r.id] ? 1 : 0,
     };
   }

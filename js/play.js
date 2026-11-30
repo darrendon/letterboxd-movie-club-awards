@@ -83,6 +83,7 @@ function connect() {
         }
       }
       if (pending && (pending.qid !== m.q?.qid || mine?.g)) pending = null;
+      if (pending && mine?.x?.retry && mine.x.retry === pending.text && !mine.x.bluff) pending = null; // that "bluff" was real: try again
       if (picked && picked.qid !== m.q?.qid) picked = null;
       if (ordered && ordered.qid !== m.q?.qid) ordered = null;
       if (m.q?.type === "bluff" && m.q.phase !== lastPhase) {
@@ -345,7 +346,7 @@ function renderForm(mine) {
     if (q.type === "manual") key = "manual:" + q.qid;
     else if (q.type === "list") key = "list:" + q.qid + ":" + (listSent.qid === q.qid ? listSent.items.length : 0) + ":" + (mine?.x?.hits?.length || 0);
     else if (q.type === "bluff" && phase === "write" && (mine?.x?.bluff || pending?.qid === q.qid)) key = "bluffed:" + q.qid;
-    else if (q.type === "bluff" && phase === "write") key = "bluff:" + q.qid;
+    else if (q.type === "bluff" && phase === "write") key = "bluff:" + q.qid + ":" + (mine?.x?.retry || "");
     else if (q.type === "bluff" && mine?.g) key = "locked:" + q.qid + ":pick";
     else if (q.type === "bluff" && pending?.qid === q.qid) key = "sending:" + q.qid + ":pick";
     else if (q.type === "bluff") key = "options:" + q.qid + ":" + (picked?.qid === q.qid ? picked.text : "");
@@ -376,7 +377,9 @@ function renderForm(mine) {
     }
     document.getElementById("pp-lock").onclick = () => sel && sendAnswer(sel);
   } else if (key.startsWith("bluff:")) {
+    const retry = mine?.x?.retry;
     el.innerHTML = `<form class="pp-form" id="pp-ans" autocomplete="off">
+      ${retry ? `<p class="pp-res ok">🎯 “${esc(retry)}” really is in their Top 4! Nice guess, but it can't be your bluff. Try another.</p>` : ""}
       <label for="pp-text">Your bluff <span class="pp-worth"><span id="pp-left"></span>s</span></label>
       <input id="pp-text" maxlength="80" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="A film that could be in their Top 4">
       <button class="btn primary big" type="submit">Send my bluff</button>
