@@ -601,10 +601,11 @@ function renderBallot() {
 function renderRound() {
   const r = round();
   app.innerHTML = `${topbar()}<main class="screen roundcard">
+    <div class="dots"><i></i><i></i><i></i></div>
     <div class="round-no">${roundLabel()}${r.double ? " · <span class='double'>Double points</span>" : ""}</div>
     <h1 class="round-title">${esc(r.title)}</h1>
     <p class="round-blurb">${esc(r.blurb || "")}</p>
-    <p class="round-meta">${r.questions.length} questions · ${roundTime(r)} seconds each</p>
+    <p class="round-meta">${r.questions.length} question${r.questions.length === 1 ? "" : "s"} · ${roundTime(r)} seconds each</p>
     <p class="host-hint">Space to open the first question</p>
   </main>${lbOverlay()}`;
   wireTopbar();
@@ -665,20 +666,22 @@ function questionBody(q, { showAnswer, counts, items, groups, options, phase, st
   }
   if (type === "bluff") {
     if (phase === "write" && !showAnswer) return `${extras}<div class="text-blank">Everyone types one film they think is in this Top 4. Fool the room: ${pts(FOOL_POINTS)} points for every player who picks your fake.</div>`;
-    const need = (q.items || []).length;
+    const need = (q.items || []).length || q.need || 4;
     const opts = options || [];
+    const many = opts.length > 8;
+    const tag = (i) => (opts.length > 10 ? i + 1 : letters[i] || i + 1);
     // Optional poster images for the real films, shown on the reveal; a missing file just doesn't show.
     const posters =
       showAnswer && q.posters?.length
         ? `<div class="posters">${q.posters.map((src) => `<img src="${esc(src)}" alt="" onerror="this.remove()">`).join("")}</div>`
         : "";
     return `${extras}${posters}
-      ${!showAnswer ? `<p class="hint">Pick the ${need} you think are real. Each right pick is worth a quarter of your speed points.</p>` : ""}
-      <div class="choices bluff-grid">${opts
+      ${!showAnswer ? `<p class="hint">Pick the ${need} you think are real.</p>` : ""}
+      <div class="choices bluff-grid ${many ? "many" : ""}">${opts
         .map((o, i) => {
           const right = showAnswer && o.real;
           return `<div class="choice ${right ? "right" : ""} ${showAnswer && !right ? "fake" : ""}">
-            <span class="letter">${letters[i] || i + 1}</span><span class="choice-text">${esc(o.text)}${showAnswer && !o.real && o.byNames?.length ? `<em class="by">bluff by ${esc(o.byNames.join(", "))}</em>` : ""}</span>
+            <span class="letter">${tag(i)}</span><span class="choice-text">${esc(o.text)}${showAnswer && !o.real && o.byNames?.length ? `<em class="by">bluff by ${esc(o.byNames.join(", "))}</em>` : ""}</span>
             ${showAnswer ? `<span class="count">${o.picks || 0}</span>` : ""}
           </div>`;
         })
@@ -826,13 +829,15 @@ function renderQuestion() {
 
 // --- Standings -----------------------------------------------------------------
 
-function standingsHtml(title, { showRound = true } = {}) {
-  const rows = teamStandings();
-  const max = Math.max(1, ...rows.map((t) => t.pts));
+function standingsHtml(title, { showRound = true, from = 0 } = {}) {
+  const all = teamStandings();
+  const rows = all.slice(from);
+  const max = Math.max(1, ...all.map((t) => t.pts));
   const roundQids = round().questions.map((_, i) => qid(state.r, i));
-  return `<h1 class="standings-title">${esc(title)}</h1>
-    <div class="standings">${rows
-      .slice(0, STANDINGS_SHOWN)
+  const shown = Math.min(rows.length, STANDINGS_SHOWN - from);
+  return `${title ? `<h1 class="standings-title">${esc(title)}</h1>` : ""}
+    <div class="standings ${denseClass(shown)}" style="${denseStyle(shown)}">${rows
+      .slice(0, shown)
       .map((t) => {
         const thisRound = showRound ? roundQids.reduce((n, id) => n + (aud.revealed.includes(id) ? teamPointsOn(id, t.team).pts : 0), 0) : null;
         return `<div class="standing rank-${t.rank}">
@@ -842,11 +847,26 @@ function standingsHtml(title, { showRound = true } = {}) {
           <span class="s-pts">${pts(t.pts)}${t.tb ? `<em>sudden death ${pts(t.tb)}</em>` : thisRound != null ? `<em>+${pts(thisRound)} this round</em>` : ""}</span>
         </div>`;
       })
-      .join("")}</div>${moreLine(rows.length)}`;
+      .join("")}</div>${moreLine(all.length)}`;
 }
 
-const STANDINGS_SHOWN = 10;
+const STANDINGS_SHOWN = 12;
 const moreLine = (n) => (n > STANDINGS_SHOWN ? `<p class="standings-more">…and ${n - STANDINGS_SHOWN} more · the full list is on your phone</p>` : "");
+// More than six rows go in two columns, filled top to bottom.
+const denseClass = (n) => (n > 6 ? "dense" : "");
+const denseStyle = (n) => (n > 6 ? `grid-template-rows: repeat(${Math.ceil(n / 2)}, auto)` : "");
+const MEDALS = ["🥇", "🥈", "🥉"];
+// The top three as a podium (2nd, 1st, 3rd), used on the final screen.
+function podiumHtml(rows, solo) {
+  const top = rows.filter((t) => t.rank <= 3).slice(0, 3);
+  if (top.length < 2) return "";
+  const order = top.length === 3 ? [top[1], top[0], top[2]] : [top[0], top[1]];
+  return `<div class="podium n${top.length}">${order
+    .map(
+      (t) => `<div class="podium-spot rank-${t.rank}"><div class="medal">${MEDALS[t.rank - 1] || t.rank}</div><div class="podium-name">${esc(t.team)}${solo ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</div><div class="podium-pts">${pts(t.pts)}${t.tb ? `<em>sudden death ${pts(t.tb)}</em>` : ""}</div></div>`
+    )
+    .join("")}</div>`;
+}
 
 function mvpHtml(n = 5) {
   if (isSolo()) return ""; // the standings already are the players
@@ -878,7 +898,8 @@ function renderFinal() {
       <div class="marquee-kicker">And the award goes to…</div>
       <h1 class="marquee-title">${win.map((t) => esc(t.team)).join(" & ")}</h1>
     </div>
-    ${standingsHtml("Final standings", { showRound: false })}
+    ${podiumHtml(rows, isSolo())}
+    ${standingsHtml("", { showRound: false, from: Math.min(3, rows.filter((t) => t.rank <= 3).length) })}
     ${mvpHtml(10)}
     <p class="host-hint">That's a wrap. ⚙︎ to go back to setup.</p>
   </main>${lbOverlay()}`;
@@ -921,6 +942,7 @@ function broadcast() {
           hint: q.hint || null,
           ends: q.ends || null,
           choices: qType(q) === "choice" ? q.choices : null,
+          need: qType(q) === "bluff" ? (q.items || []).length : null,
           image: q.image || null,
           reveal: state.revealed ? q.reveal || null : null,
           each: q.each || null,
@@ -972,10 +994,11 @@ function renderBoard() {
   const s = v.state;
   const join = v.aud.on && v.aud.code && v.aud.status !== "connecting" ? `<div class="join big">${qrSvg(v.aud.join)}<div class="join-text"><div class="join-url">${esc(v.aud.short)}</div><div class="join-code">${esc(v.aud.code)}</div></div></div>` : "";
   const corner = v.aud.on && v.aud.code ? `<div class="corner">Join: <b>${esc(v.aud.short)}</b> · code <b>${esc(v.aud.code)}</b></div>` : "";
-  const standingsB = (title, showRound) => {
+  const standingsB = (title, showRound, from = 0) => {
     const max = Math.max(1, ...v.teams.map((t) => t.pts));
-    return `<h1 class="standings-title">${esc(title)}</h1><div class="standings">${v.teams
-      .slice(0, STANDINGS_SHOWN)
+    const shown = Math.min(v.teams.length - from, STANDINGS_SHOWN - from);
+    return `${title ? `<h1 class="standings-title">${esc(title)}</h1>` : ""}<div class="standings ${denseClass(shown)}" style="${denseStyle(shown)}">${v.teams
+      .slice(from, from + shown)
       .map(
         (t) => `<div class="standing rank-${t.rank}"><span class="rank">${t.rank}</span><span class="s-name">${esc(t.team)}${v.solo ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</span><span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span><span class="s-pts">${pts(t.pts)}${t.tb ? `<em>sudden death ${pts(t.tb)}</em>` : showRound ? `<em>+${pts(v.roundPts[t.team] || 0)} this round</em>` : ""}</span></div>`
       )
@@ -996,7 +1019,7 @@ function renderBoard() {
   } else if (s.screen === "ballot" && v.ballot) {
     html = `<main class="screen standings-screen">${ballotResultsHtml(v.ballot, s.b)}</main>`;
   } else if (s.screen === "round") {
-    html = `<main class="screen roundcard"><div class="round-no">${esc(v.round.label)}${v.round.double ? " · <span class='double'>Double points</span>" : ""}</div><h1 class="round-title">${esc(v.round.title)}</h1><p class="round-blurb">${esc(v.round.blurb || "")}</p><p class="round-meta">${v.round.n} questions · ${v.round.time} seconds each</p></main>${corner}`;
+    html = `<main class="screen roundcard"><div class="dots"><i></i><i></i><i></i></div><div class="round-no">${esc(v.round.label)}${v.round.double ? " · <span class='double'>Double points</span>" : ""}</div><h1 class="round-title">${esc(v.round.title)}</h1><p class="round-blurb">${esc(v.round.blurb || "")}</p><p class="round-meta">${v.round.n} question${v.round.n === 1 ? "" : "s"} · ${v.round.time} seconds each</p></main>${corner}`;
   } else if (s.screen === "question") {
     const q = v.q;
     html = `<main class="screen qscreen ${s.revealed ? "revealed" : ""}">
@@ -1020,7 +1043,7 @@ function renderBoard() {
     html = `<main class="screen standings-screen"><div class="round-no">After ${esc(v.round.short.toLowerCase())}: ${esc(v.round.title)}</div>${standingsB("Standings", true)}${mvpB(5)}</main>${corner}`;
   } else if (s.screen === "final") {
     const win = v.teams.filter((t) => t.rank === 1);
-    html = `<main class="screen final"><div class="marquee"><div class="marquee-kicker">And the award goes to…</div><h1 class="marquee-title">${win.map((t) => esc(t.team)).join(" & ")}</h1></div>${standingsB("Final standings", false)}${mvpB(10)}</main>`;
+    html = `<main class="screen final"><div class="marquee"><div class="marquee-kicker">And the award goes to…</div><h1 class="marquee-title">${win.map((t) => esc(t.team)).join(" & ")}</h1></div>${podiumHtml(v.teams, v.solo)}${standingsB("", false, Math.min(3, v.teams.filter((t) => t.rank <= 3).length))}${mvpB(10)}</main>`;
   }
   if (s.lb) html += `<div class="overlay">${standingsB("Leaderboard", s.screen === "question" || s.screen === "standings")}${mvpB(5)}${join}</div>`;
   if (!boardClicked) html += `<div class="click-once">Click here once so the board can play sound · F for full screen</div>`;

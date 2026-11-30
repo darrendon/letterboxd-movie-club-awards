@@ -229,7 +229,8 @@ function render() {
     });
   }
   renderForm(mine);
-  document.getElementById("pp-lb").innerHTML = lbHtml(mine);
+  // The leaderboard waits until the question is over, so the answer form stays on top.
+  document.getElementById("pp-lb").innerHTML = view?.q && !view.q.revealed ? "" : lbHtml(mine);
 }
 
 function questionHtml(mine) {
@@ -570,9 +571,14 @@ function rankLine(mine) {
 function lbHtml(mine) {
   if (!view?.teams?.length) return "";
   const myRow = view.solo ? mine?.t : me.team;
-  return `<div class="pp-lb"><h3>${view.solo ? "Leaderboard" : "Teams"}</h3><ol class="lb">${view.teams
-    .map(([n, p, r]) => `<li class="${n === myRow ? "me" : ""}"><span class="lb-rank">${r}</span><span class="lb-name">${esc(n)}</span><b>${pts(p)}</b></li>`)
-    .join("")}</ol>${
+  const LIMIT = 8;
+  const rows = view.teams.slice(0, LIMIT);
+  const mineRow = view.teams.find(([n]) => n === myRow);
+  if (mineRow && !rows.includes(mineRow)) rows.push(mineRow);
+  const hidden = view.teams.length - LIMIT;
+  return `<div class="pp-lb"><h3>${view.solo ? "Leaderboard" : "Teams"}</h3><ol class="lb">${rows
+    .map(([n, p, r], i) => `<li class="${n === myRow ? "me" : ""} ${i === LIMIT ? "gap" : ""}"><span class="lb-rank">${r}</span><span class="lb-name">${esc(n)}</span><b>${pts(p)}</b></li>`)
+    .join("")}</ol>${hidden > 0 && !(mineRow && !view.teams.slice(0, LIMIT).includes(mineRow)) ? `<p class="small">…and ${hidden} more</p>` : hidden > 1 ? `<p class="small">…and ${hidden - 1} more</p>` : ""}${
     view.top?.length && !view.solo
       ? `<h3>MVP race</h3><ol class="lb">${view.top
           .map(([n, p, r, t]) => `<li class="${n === me.name && t === me.team ? "me" : ""}"><span class="lb-rank">${r}</span><span class="lb-name">${esc(n)} <em>${esc(t)}</em></span><b>${pts(p)}</b></li>`)
