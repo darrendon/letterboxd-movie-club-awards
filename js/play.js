@@ -273,7 +273,7 @@ function revealHtml(mine) {
   } else if (type === "bluff") {
     const parts = [];
     const need = (String(view.answer).split(", ") || []).length;
-    if (x.picks) parts.push(`${x.right === need ? "✓" : x.right ? "◐" : "✗"} you found ${x.right} of ${need} real ones`);
+    if (x.picks) parts.push(`${x.right === need ? "✓ " : x.right ? "" : "✗ "}you found ${x.right} of ${need} real ones`);
     if (x.fooled) parts.push(`😈 your bluff “${esc(x.bluff)}” fooled ${x.fooled}`);
     else if (x.bluff) parts.push(`your bluff “${esc(x.bluff)}” fooled nobody`);
     line = `<p class="pp-res ${(g?.[1] || 0) > 0 ? "ok" : "no"}">${parts.join(" · ") || "You sat this one out."} <strong>+${pts(g?.[1] || 0)}</strong></p>`;
