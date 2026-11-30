@@ -835,54 +835,246 @@
         },
         {
           "type": "rare",
-          "prompt": "Name a film directed by Quentin Tarantino.",
+          "prompt": "Name a Best Actress Oscar nominee from the past 15 years (the 2012 to 2026 ceremonies).",
           "items": [
-            "Reservoir Dogs",
-            "Pulp Fiction",
-            "Jackie Brown",
-            "Kill Bill: Vol. 1",
-            "Kill Bill: Vol. 2",
-            "Death Proof",
-            "Inglourious Basterds",
-            "Django Unchained",
-            "The Hateful Eight",
-            "Once Upon a Time in Hollywood"
+            "Glenn Close",
+            "Viola Davis",
+            "Rooney Mara",
+            "Meryl Streep",
+            "Michelle Williams",
+            "Jessica Chastain",
+            "Jennifer Lawrence",
+            "Emmanuelle Riva",
+            "Quvenzhané Wallis",
+            "Naomi Watts",
+            "Amy Adams",
+            "Cate Blanchett",
+            "Sandra Bullock",
+            "Judi Dench",
+            "Marion Cotillard",
+            "Felicity Jones",
+            "Julianne Moore",
+            "Rosamund Pike",
+            "Reese Witherspoon",
+            "Brie Larson",
+            "Charlotte Rampling",
+            "Saoirse Ronan",
+            "Isabelle Huppert",
+            "Ruth Negga",
+            "Natalie Portman",
+            "Emma Stone",
+            "Sally Hawkins",
+            "Frances McDormand",
+            "Margot Robbie",
+            "Yalitza Aparicio",
+            "Olivia Colman",
+            "Lady Gaga",
+            "Melissa McCarthy",
+            "Cynthia Erivo",
+            "Scarlett Johansson",
+            "Charlize Theron",
+            "Renée Zellweger",
+            "Andra Day",
+            "Vanessa Kirby",
+            "Carey Mulligan",
+            "Penélope Cruz",
+            "Nicole Kidman",
+            "Kristen Stewart",
+            "Ana de Armas",
+            "Andrea Riseborough",
+            "Michelle Yeoh",
+            "Annette Bening",
+            "Lily Gladstone",
+            "Sandra Hüller",
+            "Karla Sofía Gascón",
+            "Mikey Madison",
+            "Demi Moore",
+            "Fernanda Torres",
+            "Jessie Buckley",
+            "Rose Byrne",
+            "Renate Reinsve",
+            "Kate Hudson"
           ],
           "aliases": {
-            "Kill Bill: Vol. 1": [
-              "Kill Bill",
-              "Kill Bill 1",
-              "Kill Bill Volume 1",
-              "Kill Bill Vol 1",
-              "Kill Bill: The Whole Bloody Affair"
+            "Glenn Close": [
+              "Close"
             ],
-            "Kill Bill: Vol. 2": [
-              "Kill Bill 2",
-              "Kill Bill Volume 2",
-              "Kill Bill Vol 2"
+            "Viola Davis": [
+              "Davis"
             ],
-            "Death Proof": [
-              "Grindhouse",
-              "Deathproof"
+            "Rooney Mara": [
+              "Mara"
             ],
-            "Inglourious Basterds": [
-              "Inglorious Bastards",
-              "Inglorious Basterds",
-              "Inglourious Bastards",
-              "Basterds"
+            "Meryl Streep": [
+              "Streep"
             ],
-            "Django Unchained": [
-              "Django"
+            "Michelle Williams": [
+              "Williams"
             ],
-            "The Hateful Eight": [
-              "Hateful Eight",
-              "The Hateful 8",
-              "Hateful 8"
+            "Jessica Chastain": [
+              "Chastain"
             ],
-            "Once Upon a Time in Hollywood": [
-              "Once Upon a Time in Hollywood (2019)",
-              "OUATIH",
-              "Once Upon a Time... in Hollywood"
+            "Jennifer Lawrence": [
+              "Lawrence"
+            ],
+            "Emmanuelle Riva": [
+              "Riva"
+            ],
+            "Quvenzhané Wallis": [
+              "Wallis",
+              "Quvenzhane Wallis"
+            ],
+            "Naomi Watts": [
+              "Watts"
+            ],
+            "Amy Adams": [
+              "Adams"
+            ],
+            "Cate Blanchett": [
+              "Blanchett"
+            ],
+            "Sandra Bullock": [
+              "Bullock"
+            ],
+            "Judi Dench": [
+              "Dench"
+            ],
+            "Marion Cotillard": [
+              "Cotillard"
+            ],
+            "Felicity Jones": [
+              "Jones"
+            ],
+            "Rosamund Pike": [
+              "Pike"
+            ],
+            "Reese Witherspoon": [
+              "Witherspoon"
+            ],
+            "Brie Larson": [
+              "Larson"
+            ],
+            "Charlotte Rampling": [
+              "Rampling"
+            ],
+            "Saoirse Ronan": [
+              "Ronan",
+              "Searsha Ronan",
+              "Sersha Ronan"
+            ],
+            "Isabelle Huppert": [
+              "Huppert"
+            ],
+            "Ruth Negga": [
+              "Negga"
+            ],
+            "Natalie Portman": [
+              "Portman"
+            ],
+            "Emma Stone": [
+              "Stone"
+            ],
+            "Sally Hawkins": [
+              "Hawkins"
+            ],
+            "Frances McDormand": [
+              "McDormand",
+              "Francis McDormand"
+            ],
+            "Margot Robbie": [
+              "Robbie"
+            ],
+            "Yalitza Aparicio": [
+              "Aparicio"
+            ],
+            "Olivia Colman": [
+              "Colman"
+            ],
+            "Lady Gaga": [
+              "Gaga",
+              "Gaga"
+            ],
+            "Melissa McCarthy": [
+              "McCarthy"
+            ],
+            "Cynthia Erivo": [
+              "Erivo"
+            ],
+            "Scarlett Johansson": [
+              "Johansson",
+              "Scarlet Johansson",
+              "Scarlett Johanson",
+              "ScarJo"
+            ],
+            "Charlize Theron": [
+              "Theron"
+            ],
+            "Renée Zellweger": [
+              "Zellweger",
+              "Renee Zellweger",
+              "Zellwegger",
+              "Renee Zellwegger"
+            ],
+            "Vanessa Kirby": [
+              "Kirby"
+            ],
+            "Carey Mulligan": [
+              "Mulligan"
+            ],
+            "Penélope Cruz": [
+              "Cruz",
+              "Penelope Cruz"
+            ],
+            "Nicole Kidman": [
+              "Kidman"
+            ],
+            "Kristen Stewart": [
+              "Stewart"
+            ],
+            "Ana de Armas": [
+              "Armas",
+              "de Armas",
+              "Armas"
+            ],
+            "Andrea Riseborough": [
+              "Riseborough"
+            ],
+            "Michelle Yeoh": [
+              "Yeoh"
+            ],
+            "Annette Bening": [
+              "Bening"
+            ],
+            "Lily Gladstone": [
+              "Gladstone"
+            ],
+            "Sandra Hüller": [
+              "Hüller",
+              "Sandra Huller",
+              "Sandra Hueller"
+            ],
+            "Karla Sofía Gascón": [
+              "Gascón",
+              "Karla Sofia Gascon",
+              "Karla Gascon"
+            ],
+            "Mikey Madison": [
+              "Madison"
+            ],
+            "Fernanda Torres": [
+              "Torres"
+            ],
+            "Jessie Buckley": [
+              "Buckley"
+            ],
+            "Rose Byrne": [
+              "Byrne"
+            ],
+            "Renate Reinsve": [
+              "Reinsve"
+            ],
+            "Kate Hudson": [
+              "Hudson"
             ]
           }
         },
