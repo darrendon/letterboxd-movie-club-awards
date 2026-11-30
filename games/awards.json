@@ -1114,12 +1114,12 @@
         {
           "prompt": "Which movie is this?",
           "choices": [
-            "Se7en",
-            "Alien",
-            "The Matrix",
-            "Fight Club"
+            "Moonlight",
+            "La La Land",
+            "The Shape of Water",
+            "Drive"
           ],
-          "answer": "The Matrix",
+          "answer": "La La Land",
           "image": "media/colors-2.png"
         },
         {
