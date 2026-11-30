@@ -534,7 +534,7 @@ function questionBody(q, { showAnswer, counts, items, groups, options, phase, st
   const letters = "ABCDEFGHIJ";
   const type = qType(q);
   const extras = `
-    ${q.image ? `<img class="qimg" src="${esc(q.image)}" alt="">` : ""}
+    ${q.image ? `<img class="qimg" src="${esc(showAnswer && q.reveal ? q.reveal : q.image)}" alt="">` : ""}
     ${q.quote ? `<blockquote class="quote">“${esc(q.quote)}”</blockquote>` : ""}
     ${q.top4 ? `<ol class="top4">${q.top4.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
     ${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}`;
@@ -815,6 +815,7 @@ function broadcast() {
           ends: q.ends || null,
           choices: qType(q) === "choice" ? q.choices : null,
           image: q.image || null,
+          reveal: state.revealed ? q.reveal || null : null,
           each: q.each || null,
           places: q.places || null,
           posters: state.revealed ? q.posters || null : null,

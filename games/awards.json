@@ -1051,39 +1051,62 @@
     },
     {
       "title": "The Invisibles",
-      "skip": true,
-      "blurb": "A famous shot with the characters photoshopped out. Type the movie.",
+      "blurb": "A famous shot with the people photoshopped out. Type the movie.",
       "time": 40,
       "questions": [
         {
           "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/invisibles-1.jpg"
+          "answer": "The Karate Kid",
+          "accept": [
+            "Karate Kid"
+          ],
+          "image": "media/invisibles-1.png",
+          "reveal": "media/invisibles-1-reveal.png"
         },
         {
           "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/invisibles-2.jpg"
+          "answer": "E.T. the Extra-Terrestrial",
+          "accept": [
+            "E.T.",
+            "ET",
+            "E T",
+            "Extra Terrestrial",
+            "E.T. the Extra Terrestrial"
+          ],
+          "exact": true,
+          "image": "media/invisibles-2.png",
+          "reveal": "media/invisibles-2-reveal.png"
         },
         {
           "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/invisibles-3.jpg"
+          "answer": "Midsommar",
+          "accept": [
+            "Midsomar",
+            "Midsummer"
+          ],
+          "image": "media/invisibles-3.png",
+          "reveal": "media/invisibles-3-reveal.png"
         },
         {
           "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/invisibles-4.jpg"
+          "answer": "GoodFellas",
+          "accept": [
+            "Goodfellas",
+            "Good Fellas"
+          ],
+          "image": "media/invisibles-4.png",
+          "reveal": "media/invisibles-4-reveal.png"
         },
         {
           "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/invisibles-5.jpg"
+          "answer": "Juno",
+          "image": "media/invisibles-5.png",
+          "reveal": "media/invisibles-5-reveal.png"
         }
       ]
     },
