@@ -470,21 +470,6 @@
         },
         {
           "type": "bluff",
-          "prompt": "Blake Mammen's Letterboxd Top 3. Write one film you think is in it, then pick the real one from the mix.",
-          "items": [
-            "John Wick",
-            "The Departed",
-            "Silence"
-          ],
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
-          "posters": [
-            "media/top4/blake-mammen-1.jpg",
-            "media/top4/blake-mammen-2.jpg",
-            "media/top4/blake-mammen-3.jpg"
-          ]
-        },
-        {
-          "type": "bluff",
           "prompt": "MajinJuan's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
           "items": [
             "Kill Bill: The Whole Bloody Affair",
