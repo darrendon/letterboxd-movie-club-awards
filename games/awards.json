@@ -547,7 +547,7 @@
       "questions": [
         {
           "type": "bluff",
-          "prompt": "tracie220's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
+          "prompt": "tracie220's Letterboxd Top 4. Write one film you think is in it, then pick the four you think are real.",
           "items": [
             "I, Robot",
             "Now You See Me 2",
@@ -564,7 +564,7 @@
         },
         {
           "type": "bluff",
-          "prompt": "Hope003's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
+          "prompt": "Hope003's Letterboxd Top 4. Write one film you think is in it, then pick the four you think are real.",
           "items": [
             "San Andreas",
             "Twisters",
@@ -581,7 +581,7 @@
         },
         {
           "type": "bluff",
-          "prompt": "Darren's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
+          "prompt": "Darren's Letterboxd Top 4. Write one film you think is in it, then pick the four you think are real.",
           "items": [
             "Black Swan",
             "Everything Everywhere All at Once",
@@ -598,7 +598,7 @@
         },
         {
           "type": "bluff",
-          "prompt": "MajinJuan's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
+          "prompt": "MajinJuan's Letterboxd Top 4. Write one film you think is in it, then pick the four you think are real.",
           "items": [
             "Kill Bill: The Whole Bloody Affair",
             "Nacho Libre",
@@ -615,7 +615,7 @@
         },
         {
           "type": "bluff",
-          "prompt": "cartersmiff's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
+          "prompt": "cartersmiff's Letterboxd Top 4. Write one film you think is in it, then pick the four you think are real.",
           "items": [
             "Strange Brew",
             "Cool Hand Luke",
