@@ -80,6 +80,8 @@ The party rounds:
 { "type": "manual", "prompt": "Cine2Nerdle tournament.", "places": [2000, 1500, 1000, 500] }
 ```
 
+A bluff question can list `"posters": ["media/top4/tracie220-1.jpg", …]`: poster images for the real films, shown on the TV when the answer is revealed (files that aren't there are skipped). The game file already names `media/top4/<member>-1.jpg` to `-4.jpg` for each Fake Top 4 question.
+
 Any question can carry an `"image": "media/whatever.jpg"` (put the file in `media/`); it shows on the host screen and the TV, and the phones are told to look up. Two picture rounds, **The Invisibles** and **True Colors**, are already in the file with `"skip": true` and `TODO` answers: drop your images into `media/`, fill in the answers, remove the `skip`, and they're in the game.
 
 | Field | What it does |

@@ -576,7 +576,12 @@ function questionBody(q, { showAnswer, counts, items, groups, options, phase, st
   if (type === "bluff") {
     if (phase === "write" && !showAnswer) return `${extras}<div class="text-blank">Everyone types one film they think is in this Top 4. Fool the room: ${pts(FOOL_POINTS)} points for every player who picks your fake.</div>`;
     const opts = options || [];
-    return `${extras}
+    // Optional poster images for the real films, shown on the reveal; a missing file just doesn't show.
+    const posters =
+      showAnswer && q.posters?.length
+        ? `<div class="posters">${q.posters.map((src) => `<img src="${esc(src)}" alt="" onerror="this.remove()">`).join("")}</div>`
+        : "";
+    return `${extras}${posters}
       <div class="choices bluff-grid">${opts
         .map((o, i) => {
           const right = showAnswer && o.real;
@@ -812,6 +817,7 @@ function broadcast() {
           image: q.image || null,
           each: q.each || null,
           places: q.places || null,
+          posters: state.revealed ? q.posters || null : null,
           shown: qType(q) === "order" ? shownOrder(q, qid()) : null,
           items: state.revealed && ["order", "list"].includes(qType(q)) ? q.items : null,
           meta: state.revealed ? q.meta || null : null,

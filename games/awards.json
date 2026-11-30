@@ -8,7 +8,7 @@
         "title": "Best Picture",
         "nominees": [
           "Project Hail Mary",
-          "The Matrix",
+          "The Shape of Water",
           "The Truman Show",
           "Eternal Sunshine of the Spotless Mind",
           "Whiplash"
@@ -21,7 +21,7 @@
           "Martin Scorsese (GoodFellas)",
           "Damien Chazelle (Whiplash)",
           "Wes Anderson (Isle of Dogs)",
-          "Peter Weir (The Truman Show)"
+          "Guillermo del Toro (The Shape of Water)"
         ]
       },
       {
@@ -65,86 +65,90 @@
         ]
       },
       {
-        "title": "Most Rewatchable",
+        "title": "Best Supporting Actor",
         "nominees": [
-          "The Emperor's New Groove",
-          "Rush Hour",
-          "Baby Driver",
-          "What We Do in the Shadows",
-          "Top Gun"
+          "J.K. Simmons (Whiplash)",
+          "Joe Pesci (GoodFellas)",
+          "Mark Ruffalo (Mickey 17)",
+          "Ed Harris (The Truman Show)",
+          "Richard Jenkins (The Shape of Water)"
         ]
       },
       {
-        "title": "Biggest Letdown",
+        "title": "Best Supporting Actress",
         "nominees": [
-          "Somewhere in Time",
-          "The Vow",
-          "A Dog's Purpose",
-          "Now You See Me: Now You Don't",
-          "Level 16"
+          "Octavia Spencer (The Shape of Water)",
+          "Lorraine Bracco (GoodFellas)",
+          "Toni Collette (Mickey 17)",
+          "Laura Linney (The Truman Show)",
+          "Kirsten Dunst (Eternal Sunshine)"
         ]
       }
     ]
   },
   "rounds": [
     {
-      "title": "Opening Credits",
-      "blurb": "Warm-up. Big movies, easy-ish questions, tap fast.",
+      "title": "Club Classics",
+      "blurb": "Warm-up: the movie club year, by the numbers. Averages use every member's Letterboxd rating of the pick.",
+      "time": 40,
       "questions": [
         {
-          "prompt": "Which of these was NOT directed by Christopher Nolan?",
+          "prompt": "Which club pick earned the HIGHEST average rating from members?",
           "choices": [
-            "Inception",
-            "Interstellar",
-            "Arrival",
-            "The Dark Knight"
+            "The Truman Show",
+            "Project Hail Mary",
+            "Eternal Sunshine of the Spotless Mind",
+            "The Matrix"
           ],
-          "answer": "Arrival",
-          "note": "Arrival is Denis Villeneuve, who went on to make Dune."
+          "answer": "Project Hail Mary"
         },
         {
-          "prompt": "Who played the Joker in The Dark Knight?",
+          "prompt": "Which club pick earned the LOWEST average rating?",
           "choices": [
-            "Jared Leto",
-            "Heath Ledger",
-            "Joaquin Phoenix",
-            "Jack Nicholson"
+            "The Vow",
+            "Somewhere in Time",
+            "A Dog's Purpose",
+            "The Phantom of the Opera"
           ],
-          "answer": "Heath Ledger",
-          "note": "He won a posthumous Oscar for it. The other three have all played the Joker too."
+          "answer": "Somewhere in Time"
         },
         {
-          "prompt": "Which animation studio made Spirited Away?",
+          "prompt": "Which pick split the club the most, with ratings running from ½★ all the way to 5★?",
           "choices": [
-            "Pixar",
-            "Studio Ghibli",
-            "Laika",
-            "Toei Animation"
+            "The Shape of Water",
+            "Donnie Darko",
+            "Mickey 17",
+            "GoodFellas"
           ],
-          "answer": "Studio Ghibli",
-          "note": "Directed by Hayao Miyazaki, 2001. It won the Oscar for Best Animated Feature."
+          "answer": "Donnie Darko"
         },
         {
-          "prompt": "Which classic takes place almost entirely in a single jury room?",
+          "prompt": "KINDEST CRITIC: who has the highest average rating across the club picks (at least 10 rated)?",
           "choices": [
-            "12 Angry Men",
-            "Rear Window",
-            "Dog Day Afternoon",
-            "Network"
+            "MajinJuan",
+            "David",
+            "thatvietartist",
+            "Hope003"
           ],
-          "answer": "12 Angry Men",
-          "note": "Sidney Lumet, 1957. Still one of the highest-rated films on Letterboxd."
+          "answer": "thatvietartist"
         },
         {
-          "prompt": "What year did Titanic come out?",
+          "prompt": "HARSHEST CRITIC: who has the lowest average rating across the club picks (at least 10 rated)?",
           "choices": [
-            "1995",
-            "1997",
-            "1999",
-            "2001"
+            "Darren",
+            "nrami",
+            "ZickiZach",
+            "Blake Mammen"
           ],
-          "answer": "1997",
-          "note": "It won 11 Oscars, tying the record set by Ben-Hur."
+          "answer": "nrami"
+        },
+        {
+          "type": "text",
+          "prompt": "Which actor appeared in the most movies we watched this year?",
+          "answer": "Mark Ruffalo",
+          "accept": [
+            "Ruffalo"
+          ]
         }
       ]
     },
@@ -155,30 +159,26 @@
       "questions": [
         {
           "type": "text",
-          "prompt": "Cast Away · Catch Me If You Can · Saving Private Ryan",
+          "prompt": "The Terminal · Road to Perdition · Captain Phillips",
           "answer": "Tom Hanks",
-          "note": "Hanks also played Mr. Rogers, Walt Disney and Colonel Tom Parker.",
           "hint": "Name the actor these three films share."
         },
         {
           "type": "text",
-          "prompt": "Barbie · The Wolf of Wall Street · I, Tonya",
+          "prompt": "Babylon · I, Tonya · Suicide Squad",
           "answer": "Margot Robbie",
-          "note": "She also produced Barbie and I, Tonya.",
           "hint": "Name the actor these three films share."
         },
         {
           "type": "text",
-          "prompt": "La La Land · Drive · Blade Runner 2049",
+          "prompt": "The Nice Guys · Blue Valentine · First Man",
           "answer": "Ryan Gosling",
-          "note": "And Project Hail Mary, a club pick this year.",
           "hint": "Name the actor these three films share."
         },
         {
           "type": "text",
-          "prompt": "Dune · Little Women · Call Me by Your Name",
+          "prompt": "Bones and All · Beautiful Boy · Lady Bird",
           "answer": "Timothée Chalamet",
-          "note": "Oscar-nominated for Call Me by Your Name at 22.",
           "accept": [
             "Timothee Chalamet",
             "Chalamet"
@@ -187,9 +187,8 @@
         },
         {
           "type": "text",
-          "prompt": "Nightcrawler · Donnie Darko · Zodiac",
+          "prompt": "Prisoners · Nightcrawler · Zodiac",
           "answer": "Jake Gyllenhaal",
-          "note": "Donnie Darko was a club pick this year. His sister Maggie plays his sister in it.",
           "accept": [
             "Gyllenhal",
             "Jake Gyllenhal",
@@ -199,9 +198,8 @@
         },
         {
           "type": "text",
-          "prompt": "Oppenheimer · 28 Days Later · Inception",
+          "prompt": "28 Days Later · Red Eye · Sunshine",
           "answer": "Cillian Murphy",
-          "note": "Best Actor winner for Oppenheimer, and a Nolan regular since Batman Begins.",
           "accept": [
             "Killian Murphy",
             "Cilian Murphy"
@@ -210,9 +208,8 @@
         },
         {
           "type": "text",
-          "prompt": "Midsommar · Little Women · Oppenheimer",
+          "prompt": "Lady Macbeth · Fighting with My Family · Don't Worry Darling",
           "answer": "Florence Pugh",
-          "note": "Also Dune: Part Two, Black Widow and Thunderbolts.",
           "hint": "Name the actor these three films share."
         }
       ]
@@ -235,7 +232,6 @@
             "Highest rated",
             "Lowest rated"
           ],
-          "note": "Letterboxd averages: Parasite 4.51, Interstellar 4.46, Fight Club 4.27, Inception 4.24",
           "meta": {
             "Parasite": "4.51★",
             "Interstellar": "4.46★",
@@ -256,7 +252,6 @@
             "Highest rated",
             "Lowest rated"
           ],
-          "note": "Letterboxd averages: Spirited Away 4.43, Coco 4.13, Toy Story 4.11, Frozen 3.55",
           "meta": {
             "Spirited Away": "4.43★",
             "Coco": "4.13★",
@@ -277,7 +272,6 @@
             "Highest rated",
             "Lowest rated"
           ],
-          "note": "Letterboxd averages: The Dark Knight 4.50, Avengers: Endgame 4.04, Iron Man 3.82, Black Panther 3.72",
           "meta": {
             "The Dark Knight": "4.50★",
             "Avengers: Endgame": "4.04★",
@@ -298,7 +292,6 @@
             "Highest rated",
             "Lowest rated"
           ],
-          "note": "Letterboxd averages: Whiplash 4.42, Oppenheimer 4.15, La La Land 4.13, Barbie 3.66",
           "meta": {
             "Whiplash": "4.42★",
             "Oppenheimer": "4.15★",
@@ -319,7 +312,6 @@
             "Highest rated",
             "Lowest rated"
           ],
-          "note": "Letterboxd averages: Get Out 4.13, Hereditary 3.91, Midsommar 3.73, The Conjuring 3.64",
           "meta": {
             "Get Out": "4.13★",
             "Hereditary": "3.91★",
@@ -343,7 +335,6 @@
             "The Revenant"
           ],
           "answer": "Titanic",
-          "note": "A 5★ review of Titanic.",
           "quote": "oh boy i really thought jack was going to make it this time",
           "hint": "This was a 5★ review."
         },
@@ -354,7 +345,6 @@
             "½ Half a star"
           ],
           "answer": "½ Half a star",
-          "note": "Half a star. Barbenheimer claimed another victim.",
           "quote": "spent the entire time wishing i was watching barbie instead"
         },
         {
@@ -366,7 +356,6 @@
             "Gone Baby Gone"
           ],
           "answer": "Interstellar",
-          "note": "A 5★ review of Interstellar.",
           "quote": "tell me you wouldn't cry too if your son grows up to be casey affleck",
           "hint": "This was a 5★ review."
         },
@@ -377,7 +366,6 @@
             "½ Half a star"
           ],
           "answer": "½ Half a star",
-          "note": "Half a star. Twilight sits at 3.12★ on Letterboxd, which is higher than you'd think.",
           "quote": "to those that have seen this before me, my condolences"
         },
         {
@@ -389,7 +377,6 @@
             "Past Lives"
           ],
           "answer": "La La Land",
-          "note": "A 5★ review of La La Land.",
           "quote": "this cured my depression and brought it back full force in the span of 2 hours",
           "hint": "This was a 5★ review."
         },
@@ -400,7 +387,6 @@
             "½ Half a star"
           ],
           "answer": "★★★★★ Five stars",
-          "note": "Five stars. Parasite is the highest-rated Best Picture winner on Letterboxd at 4.51★.",
           "quote": "Woh, that kid is going to need a much bigger trauma recovery cake."
         },
         {
@@ -412,7 +398,6 @@
             "Saltburn"
           ],
           "answer": "The Substance",
-          "note": "A 5★ review of The Substance.",
           "quote": "somehow the nastiest thing in this film was dennis quaid eating shrimp",
           "hint": "This was a 5★ review."
         },
@@ -423,7 +408,6 @@
             "½ Half a star"
           ],
           "answer": "½ Half a star",
-          "note": "Half a star, for a club pick that members gave 4.44★ on average.",
           "quote": "I wish he took the blue pill so I could get my time back."
         }
       ]
@@ -442,8 +426,13 @@
             "Tangled",
             "Inception"
           ],
-          "note": "Real Top 4: I, Robot, Now You See Me 2, Tangled, Inception",
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff."
+          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "posters": [
+            "media/top4/tracie220-1.jpg",
+            "media/top4/tracie220-2.jpg",
+            "media/top4/tracie220-3.jpg",
+            "media/top4/tracie220-4.jpg"
+          ]
         },
         {
           "type": "bluff",
@@ -454,32 +443,45 @@
             "Tangled",
             "Lilo & Stitch"
           ],
-          "note": "Real Top 4: San Andreas, Twisters, Tangled, Lilo & Stitch",
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff."
+          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "posters": [
+            "media/top4/hope003-1.jpg",
+            "media/top4/hope003-2.jpg",
+            "media/top4/hope003-3.jpg",
+            "media/top4/hope003-4.jpg"
+          ]
         },
         {
           "type": "bluff",
-          "prompt": "kalamataluvr's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
+          "prompt": "Darren's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
           "items": [
-            "(500) Days of Summer",
-            "Interstellar",
-            "About Time",
-            "Forgetting Sarah Marshall"
+            "Black Swan",
+            "Everything Everywhere All at Once",
+            "Puss in Boots: The Last Wish",
+            "The Muppets"
           ],
-          "note": "Real Top 4: (500) Days of Summer, Interstellar, About Time, Forgetting Sarah Marshall",
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff."
+          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "posters": [
+            "media/top4/darren-1.jpg",
+            "media/top4/darren-2.jpg",
+            "media/top4/darren-3.jpg",
+            "media/top4/darren-4.jpg"
+          ]
         },
         {
           "type": "bluff",
-          "prompt": "truepeace15's Letterboxd Top 4. Write one film you think is in it, then pick the real one from the mix.",
+          "prompt": "Blake Mammen's Letterboxd Top 3. Write one film you think is in it, then pick the real one from the mix.",
           "items": [
-            "The Conjuring",
-            "A Man Called Otto",
-            "A Quiet Place",
-            "My Neighbor Totoro"
+            "John Wick",
+            "The Departed",
+            "Silence"
           ],
-          "note": "Real Top 4: The Conjuring, A Man Called Otto, A Quiet Place, My Neighbor Totoro",
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff."
+          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "posters": [
+            "media/top4/blake-mammen-1.jpg",
+            "media/top4/blake-mammen-2.jpg",
+            "media/top4/blake-mammen-3.jpg"
+          ]
         },
         {
           "type": "bluff",
@@ -490,8 +492,13 @@
             "Oldboy",
             "Spider-Man 2"
           ],
-          "note": "Real Top 4: Kill Bill: The Whole Bloody Affair, Nacho Libre, Oldboy, Spider-Man 2",
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff."
+          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "posters": [
+            "media/top4/majinjuan-1.jpg",
+            "media/top4/majinjuan-2.jpg",
+            "media/top4/majinjuan-3.jpg",
+            "media/top4/majinjuan-4.jpg"
+          ]
         },
         {
           "type": "bluff",
@@ -502,335 +509,120 @@
             "Blue Velvet",
             "It's a Wonderful Life"
           ],
-          "note": "Real Top 4: Strange Brew, Cool Hand Luke, Blue Velvet, It's a Wonderful Life. Cool Hand Luke was a club pick this year.",
-          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff."
+          "hint": "Points for picking a real one, and 500 for every player who falls for your bluff.",
+          "posters": [
+            "media/top4/cartersmiff-1.jpg",
+            "media/top4/cartersmiff-2.jpg",
+            "media/top4/cartersmiff-3.jpg",
+            "media/top4/cartersmiff-4.jpg"
+          ]
         }
       ]
     },
     {
       "title": "Club Rewind",
-      "blurb": "This year's picks, ranked by the whole of Letterboxd. Order them highest average rating first.",
+      "blurb": "This year's picks, ranked by the club itself. Order them highest member average first.",
       "time": 45,
       "questions": [
         {
           "type": "order",
-          "prompt": "Club picks: order these by Letterboxd rating, highest first.",
+          "prompt": "Club picks: order these by the club's average rating, highest first.",
           "items": [
-            "GoodFellas",
-            "Whiplash",
             "Project Hail Mary",
-            "Eternal Sunshine of the Spotless Mind"
-          ],
-          "ends": [
-            "Highest rated",
-            "Lowest rated"
-          ],
-          "note": "Letterboxd averages: GoodFellas 4.46, Whiplash 4.42, Project Hail Mary 4.31, Eternal Sunshine of the Spotless Mind 4.24",
-          "meta": {
-            "GoodFellas": "4.46★",
-            "Whiplash": "4.42★",
-            "Project Hail Mary": "4.31★",
-            "Eternal Sunshine of the Spotless Mind": "4.24★"
-          }
-        },
-        {
-          "type": "order",
-          "prompt": "Club picks: order these by Letterboxd rating, highest first.",
-          "items": [
-            "Howl's Moving Castle",
             "The Truman Show",
-            "Amélie",
-            "Black Swan"
+            "Eternal Sunshine of the Spotless Mind",
+            "Whiplash"
           ],
           "ends": [
             "Highest rated",
             "Lowest rated"
           ],
-          "note": "Letterboxd averages: Howl's Moving Castle 4.37, The Truman Show 4.22, Amélie 4.20, Black Swan 4.17",
           "meta": {
-            "Howl's Moving Castle": "4.37★",
-            "The Truman Show": "4.22★",
-            "Amélie": "4.20★",
-            "Black Swan": "4.17★"
+            "Project Hail Mary": "4.54★",
+            "The Truman Show": "4.27★",
+            "Eternal Sunshine of the Spotless Mind": "4.16★",
+            "Whiplash": "4.04★"
           }
         },
         {
           "type": "order",
-          "prompt": "Club picks: order these by Letterboxd rating, highest first.",
+          "prompt": "Club picks: order these by the club's average rating, highest first.",
           "items": [
+            "Top Gun",
+            "Howl's Moving Castle",
+            "CODA",
+            "Bullet Train"
+          ],
+          "ends": [
+            "Highest rated",
+            "Lowest rated"
+          ],
+          "meta": {
+            "Top Gun": "4.17★",
+            "Howl's Moving Castle": "4.05★",
+            "CODA": "3.96★",
+            "Bullet Train": "3.92★"
+          }
+        },
+        {
+          "type": "order",
+          "prompt": "Club picks: order these by the club's average rating, highest first.",
+          "items": [
+            "The Matrix",
             "Isle of Dogs",
-            "Ford v Ferrari",
-            "Train to Busan",
+            "GoodFellas",
             "Donnie Darko"
           ],
           "ends": [
             "Highest rated",
             "Lowest rated"
           ],
-          "note": "Letterboxd averages: Isle of Dogs 4.09, Ford v Ferrari 4.06, Train to Busan 4.00, Donnie Darko 3.97",
           "meta": {
-            "Isle of Dogs": "4.09★",
-            "Ford v Ferrari": "4.06★",
-            "Train to Busan": "4.00★",
-            "Donnie Darko": "3.97★"
+            "The Matrix": "4.44★",
+            "Isle of Dogs": "4.00★",
+            "GoodFellas": "3.16★",
+            "Donnie Darko": "2.88★"
           }
         },
         {
           "type": "order",
-          "prompt": "Club picks: order these by Letterboxd rating, highest first.",
+          "prompt": "Club picks: order these by the club's average rating, highest first.",
           "items": [
-            "The Secret Life of Walter Mitty",
-            "CODA",
-            "Avatar",
-            "A Dog's Purpose"
-          ],
-          "ends": [
-            "Highest rated",
-            "Lowest rated"
-          ],
-          "note": "Letterboxd averages: The Secret Life of Walter Mitty 3.90, CODA 3.88, Avatar 3.78, A Dog's Purpose 3.67",
-          "meta": {
-            "The Secret Life of Walter Mitty": "3.90★",
-            "CODA": "3.88★",
-            "Avatar": "3.78★",
-            "A Dog's Purpose": "3.67★"
-          }
-        },
-        {
-          "type": "order",
-          "prompt": "Club picks: order these by Letterboxd rating, highest first.",
-          "items": [
-            "Rush Hour",
-            "Bullet Train",
-            "You've Got Mail",
-            "Now You See Me: Now You Don't"
-          ],
-          "ends": [
-            "Highest rated",
-            "Lowest rated"
-          ],
-          "note": "Letterboxd averages: Rush Hour 3.69, Bullet Train 3.63, You've Got Mail 3.57, Now You See Me: Now You Don't 2.96",
-          "meta": {
-            "Rush Hour": "3.69★",
-            "Bullet Train": "3.63★",
-            "You've Got Mail": "3.57★",
-            "Now You See Me: Now You Don't": "2.96★"
-          }
-        }
-      ]
-    },
-    {
-      "title": "Roll Credits",
-      "blurb": "Ninety seconds. Type as many of this year's 40 movie club picks as you can, one at a time. 100 points each.",
-      "time": 90,
-      "questions": [
-        {
-          "type": "list",
-          "prompt": "Name as many Letterboxd Movie Club 2026 picks as you can.",
-          "items": [
-            "The Secret Life of Walter Mitty",
-            "Avatar",
-            "Now You See Me: Now You Don't",
-            "Mickey 17",
-            "Isle of Dogs",
-            "Murder on the Orient Express",
             "Baby Driver",
-            "The Vow",
-            "Midnight in Paris",
-            "Black Swan",
-            "Howl's Moving Castle",
-            "Amélie",
-            "The Truman Show",
-            "Somewhere in Time",
-            "Lady Snowblood",
-            "Top Gun",
-            "Donnie Darko",
-            "Ford v Ferrari",
-            "A Dog's Purpose",
-            "The Phantom of the Opera",
-            "Train to Busan",
-            "The Matrix",
-            "You've Got Mail",
-            "The Fifth Element",
-            "Cool Hand Luke",
-            "Level 16",
-            "CODA",
-            "The Shape of Water",
-            "Project Hail Mary",
-            "Instructions Not Included",
-            "(500) Days of Summer",
-            "The Emperor's New Groove",
-            "What We Do in the Shadows",
-            "Bullet Train",
-            "GoodFellas",
             "Rush Hour",
-            "Whiplash",
-            "Captain Phillips",
-            "Hoodwinked!",
-            "Eternal Sunshine of the Spotless Mind"
+            "Train to Busan",
+            "Level 16"
           ],
-          "aliases": {
-            "The Secret Life of Walter Mitty": [
-              "Walter Mitty",
-              "Secret Life of Walter Mitty"
-            ],
-            "Now You See Me: Now You Don't": [
-              "Now You See Me 3",
-              "NYSM3",
-              "NYSM 3",
-              "Now You See Me Now You Don't",
-              "Now You See Me"
-            ],
-            "Murder on the Orient Express": [
-              "Orient Express"
-            ],
-            "Howl's Moving Castle": [
-              "Howls Moving Castle",
-              "Howl"
-            ],
-            "Amélie": [
-              "Amelie"
-            ],
-            "The Truman Show": [
-              "Truman Show",
-              "Truman"
-            ],
-            "Top Gun": [
-              "Topgun"
-            ],
-            "Ford v Ferrari": [
-              "Ford vs Ferrari",
-              "Ford versus Ferrari",
-              "Ford v. Ferrari"
-            ],
-            "A Dog's Purpose": [
-              "Dogs Purpose",
-              "A Dogs Purpose"
-            ],
-            "The Phantom of the Opera": [
-              "Phantom of the Opera",
-              "Phantom"
-            ],
-            "The Matrix": [
-              "Matrix"
-            ],
-            "You've Got Mail": [
-              "Youve Got Mail",
-              "You Got Mail"
-            ],
-            "The Fifth Element": [
-              "Fifth Element",
-              "5th Element",
-              "The 5th Element"
-            ],
-            "Cool Hand Luke": [
-              "Coolhand Luke"
-            ],
-            "Level 16": [
-              "Level Sixteen"
-            ],
-            "The Shape of Water": [
-              "Shape of Water"
-            ],
-            "Project Hail Mary": [
-              "Hail Mary",
-              "PHM"
-            ],
-            "(500) Days of Summer": [
-              "500 Days of Summer",
-              "Five Hundred Days of Summer",
-              "500 Days"
-            ],
-            "The Emperor's New Groove": [
-              "Emperors New Groove",
-              "Emperor's New Groove",
-              "New Groove"
-            ],
-            "What We Do in the Shadows": [
-              "WWDITS",
-              "What We Do in Shadows"
-            ],
-            "GoodFellas": [
-              "Goodfellas",
-              "Good Fellas"
-            ],
-            "Captain Phillips": [
-              "Captain Philips"
-            ],
-            "Hoodwinked!": [
-              "Hoodwinked"
-            ],
-            "Eternal Sunshine of the Spotless Mind": [
-              "Eternal Sunshine"
-            ],
-            "Instructions Not Included": [
-              "No se aceptan devoluciones"
-            ],
-            "Lady Snowblood": [
-              "Snowblood"
-            ],
-            "Isle of Dogs": [
-              "Isle of Dog"
-            ],
-            "Mickey 17": [
-              "Mickey Seventeen",
-              "Mickey17"
-            ]
-          },
-          "each": 100,
-          "note": "All 40 picks count. Spelling is forgiven; nicknames like NYSM3 or Walter Mitty work."
-        }
-      ]
-    },
-    {
-      "title": "Behind the Camera",
-      "blurb": "Who directed it? Type the name. Last names are fine.",
-      "time": 40,
-      "questions": [
-        {
-          "type": "text",
-          "prompt": "Who directed Parasite?",
-          "answer": "Bong Joon-ho",
-          "note": "First non-English-language film to win Best Picture, in 2020. He also directed Mickey 17, a club pick.",
-          "accept": [
-            "Bong Joon Ho",
-            "Bong",
-            "Joon-ho Bong"
-          ]
-        },
-        {
-          "type": "text",
-          "prompt": "Who directed Get Out?",
-          "answer": "Jordan Peele",
-          "note": "His directing debut, 2017. He won the Oscar for its screenplay."
-        },
-        {
-          "type": "text",
-          "prompt": "Who directed both Whiplash and La La Land?",
-          "answer": "Damien Chazelle",
-          "note": "He was 32 when he won Best Director for La La Land, the youngest ever. Whiplash was a club pick."
-        },
-        {
-          "type": "text",
-          "prompt": "Who directed Mad Max: Fury Road?",
-          "answer": "George Miller",
-          "note": "He also directed the original Mad Max in 1979, and Happy Feet."
-        },
-        {
-          "type": "text",
-          "prompt": "Who directed Everything Everywhere All at Once?",
-          "answer": "Daniels",
-          "note": "Daniel Kwan and Daniel Scheinert, known as Daniels. Either Daniel counts.",
-          "accept": [
-            "Daniel Kwan",
-            "Daniel Scheinert",
-            "Kwan",
-            "Scheinert",
-            "the Daniels",
-            "Kwan and Scheinert",
-            "Daniel Kwan and Daniel Scheinert"
+          "ends": [
+            "Highest rated",
+            "Lowest rated"
           ],
-          "exact": true
+          "meta": {
+            "Baby Driver": "3.95★",
+            "Rush Hour": "3.79★",
+            "Train to Busan": "3.75★",
+            "Level 16": "3.58★"
+          }
+        },
+        {
+          "type": "order",
+          "prompt": "Club picks: order these by the club's average rating, highest first.",
+          "items": [
+            "The Fifth Element",
+            "Midnight in Paris",
+            "The Shape of Water",
+            "The Vow"
+          ],
+          "ends": [
+            "Highest rated",
+            "Lowest rated"
+          ],
+          "meta": {
+            "The Fifth Element": "3.23★",
+            "Midnight in Paris": "2.81★",
+            "The Shape of Water": "2.78★",
+            "The Vow": "2.64★"
+          }
         }
       ]
     },
@@ -893,8 +685,7 @@
             "The Good Dinosaur": [
               "Good Dinosaur"
             ]
-          },
-          "note": "Any of Pixar's feature films, Toy Story through Toy Story 5."
+          }
         },
         {
           "type": "rare",
@@ -927,8 +718,7 @@
             "The Odyssey": [
               "Odyssey"
             ]
-          },
-          "note": "Following through The Odyssey."
+          }
         },
         {
           "type": "rare",
@@ -961,8 +751,7 @@
             "The Shape of Water": [
               "Shape of Water"
             ]
-          },
-          "note": "The King's Speech, The Artist, Argo, 12 Years a Slave, Birdman, Spotlight, Moonlight, The Shape of Water, Green Book, Parasite."
+          }
         },
         {
           "type": "rare",
@@ -1116,8 +905,7 @@
               "Mickey Seventeen",
               "Mickey17"
             ]
-          },
-          "note": "Any of the 40."
+          }
         },
         {
           "type": "rare",
@@ -1240,158 +1028,7 @@
             "Charlie Wilson's War": [
               "Charlie Wilsons War"
             ]
-          },
-          "note": "Voice roles count (Toy Story, The Polar Express)."
-        }
-      ]
-    },
-    {
-      "title": "And the Oscar Goes To",
-      "blurb": "Academy Awards, mixed formats.",
-      "time": 40,
-      "questions": [
-        {
-          "type": "order",
-          "prompt": "Put these Best Picture winners in order of when they won, earliest first.",
-          "items": [
-            "Titanic",
-            "Gladiator",
-            "The Departed",
-            "Parasite"
-          ],
-          "ends": [
-            "Earliest",
-            "Most recent"
-          ],
-          "note": "Titanic won for 1997, Gladiator for 2000, The Departed for 2006, Parasite for 2019.",
-          "meta": {
-            "Titanic": "1997",
-            "Gladiator": "2000",
-            "The Departed": "2006",
-            "Parasite": "2019"
           }
-        },
-        {
-          "type": "text",
-          "prompt": "How many Oscars did Everything Everywhere All at Once win in 2023?",
-          "answer": "7",
-          "note": "Picture, Director, Actress (Michelle Yeoh), Supporting Actor (Ke Huy Quan), Supporting Actress (Jamie Lee Curtis), Original Screenplay and Editing.",
-          "accept": [
-            "seven"
-          ]
-        },
-        {
-          "prompt": "Which of these has the most acting Oscars, with four?",
-          "choices": [
-            "Meryl Streep",
-            "Katharine Hepburn",
-            "Daniel Day-Lewis",
-            "Jack Nicholson"
-          ],
-          "answer": "Katharine Hepburn",
-          "note": "Hepburn won four Best Actress Oscars. Day-Lewis, Streep, Nicholson, Ingrid Bergman, Walter Brennan and Frances McDormand each have three."
-        },
-        {
-          "prompt": "Which film won Best Picture for 2023, beating Barbie and Poor Things?",
-          "choices": [
-            "Killers of the Flower Moon",
-            "Oppenheimer",
-            "Past Lives",
-            "The Holdovers"
-          ],
-          "answer": "Oppenheimer",
-          "note": "Seven wins, including Director for Nolan and Actor for Cillian Murphy."
-        },
-        {
-          "type": "text",
-          "prompt": "Which 1994 film beat Pulp Fiction and The Shawshank Redemption to Best Picture?",
-          "answer": "Forrest Gump",
-          "note": "It also won Director, Actor (Tom Hanks) and Adapted Screenplay.",
-          "accept": [
-            "Gump"
-          ]
-        },
-        {
-          "prompt": "Which club pick won the Oscar for Best Picture?",
-          "choices": [
-            "Whiplash",
-            "The Shape of Water",
-            "GoodFellas",
-            "Black Swan"
-          ],
-          "answer": "The Shape of Water",
-          "note": "2018. Whiplash won three (Supporting Actor, Editing, Sound Mixing), GoodFellas one (Joe Pesci), Black Swan one (Natalie Portman). CODA also won Best Picture, for 2021."
-        }
-      ]
-    },
-    {
-      "title": "Club Classics",
-      "blurb": "The movie club year, by the numbers. Averages use every member's Letterboxd rating of the pick.",
-      "time": 40,
-      "questions": [
-        {
-          "prompt": "Which club pick earned the HIGHEST average rating from members?",
-          "choices": [
-            "The Truman Show",
-            "Project Hail Mary",
-            "Eternal Sunshine of the Spotless Mind",
-            "The Matrix"
-          ],
-          "answer": "Project Hail Mary",
-          "note": "4.54★ from 14 members. The Matrix was next at 4.44★, then The Truman Show at 4.27★."
-        },
-        {
-          "prompt": "Which club pick earned the LOWEST average rating?",
-          "choices": [
-            "The Vow",
-            "Somewhere in Time",
-            "A Dog's Purpose",
-            "The Phantom of the Opera"
-          ],
-          "answer": "Somewhere in Time",
-          "note": "2.38★ from 8 members. Darren and ZickiZach both gave it 1★."
-        },
-        {
-          "prompt": "Which pick split the club the most, with ratings running from ½★ all the way to 5★?",
-          "choices": [
-            "The Shape of Water",
-            "Donnie Darko",
-            "Mickey 17",
-            "GoodFellas"
-          ],
-          "answer": "Donnie Darko",
-          "note": "Hope003 gave it ½★; thatvietartist and mawod gave it 5★."
-        },
-        {
-          "prompt": "KINDEST CRITIC: who has the highest average rating across the club picks (at least 10 rated)?",
-          "choices": [
-            "MajinJuan",
-            "David",
-            "thatvietartist",
-            "Hope003"
-          ],
-          "answer": "thatvietartist",
-          "note": "4.43★ average over 30 picks, including 22 five-star ratings. Toughest critic: nrami at 3.18★, with Darren a close second."
-        },
-        {
-          "prompt": "PERFECT ATTENDANCE: who rated the most club picks?",
-          "choices": [
-            "Jaycoub",
-            "Jz4495",
-            "tracie220",
-            "mawod"
-          ],
-          "answer": "tracie220",
-          "note": "39 of 40. The only one missing is Somewhere in Time. And not a single 5★ among them."
-        },
-        {
-          "type": "text",
-          "prompt": "Which actor appeared in the most movies we watched this year?",
-          "answer": "Mark Ruffalo",
-          "note": "Three picks: Eternal Sunshine of the Spotless Mind, Mickey 17 and Now You See Me: Now You Don't. A dozen others managed two, including Tom Hanks, Jim Carrey, Meg Ryan and Chris Tucker.",
-          "accept": [
-            "Ruffalo"
-          ]
         }
       ]
     },
@@ -1408,8 +1045,7 @@
             1500,
             1000,
             500
-          ],
-          "note": "Run the bracket on cine2nerdle.app, then enter the finishing order on the host screen and reveal. Semifinal losers tie for third/fourth unless you play a third-place match."
+          ]
         }
       ]
     },
@@ -1423,7 +1059,6 @@
           "type": "text",
           "prompt": "Which movie is this?",
           "answer": "TODO",
-          "note": "Add the image to media/ and the answer here, then set skip to false.",
           "image": "media/invisibles-1.jpg"
         },
         {
@@ -1462,7 +1097,6 @@
           "type": "text",
           "prompt": "Which movie is this?",
           "answer": "TODO",
-          "note": "Add the image to media/ and the answer here, then set skip to false.",
           "image": "media/colors-1.jpg"
         },
         {
@@ -1492,76 +1126,65 @@
       ]
     },
     {
-      "title": "Final Credits",
-      "blurb": "Last round, double points. Anything goes.",
+      "title": "Whose Ratings?",
+      "blurb": "Last round, double points. Three club picks and how one member rated them. Whose Letterboxd is it?",
       "double": true,
       "time": 40,
       "questions": [
         {
-          "type": "order",
-          "prompt": "Put these Steven Spielberg films in release order, earliest first.",
-          "items": [
-            "Jaws",
-            "E.T. the Extra-Terrestrial",
-            "Jurassic Park",
-            "Saving Private Ryan"
-          ],
-          "ends": [
-            "Earliest",
-            "Most recent"
-          ],
-          "note": "Jaws 1975, E.T. 1982, Jurassic Park 1993, Saving Private Ryan 1998.",
-          "meta": {
-            "Jaws": "1975",
-            "E.T. the Extra-Terrestrial": "1982",
-            "Jurassic Park": "1993",
-            "Saving Private Ryan": "1998"
-          }
-        },
-        {
-          "type": "text",
-          "prompt": "What's the name of the AI operating system Joaquin Phoenix falls for in Her?",
-          "answer": "Samantha",
-          "note": "Voiced by Scarlett Johansson."
-        },
-        {
-          "prompt": "Which of these Pixar films came out FIRST?",
+          "prompt": "A Dog's Purpose ½★ · The Matrix 5★ · Hoodwinked! 5★",
           "choices": [
-            "Finding Nemo",
-            "Monsters, Inc.",
-            "The Incredibles",
-            "Up"
+            "thatvietartist",
+            "mawod",
+            "Hope003",
+            "MajinJuan"
           ],
-          "answer": "Monsters, Inc.",
-          "note": "Monsters, Inc. 2001, Finding Nemo 2003, The Incredibles 2004, Up 2009."
+          "answer": "thatvietartist",
+          "hint": "Whose ratings are these?"
         },
         {
-          "type": "text",
-          "prompt": "Which 2019 film is set at a manor and has Daniel Craig's detective Benoit Blanc investigating a mystery novelist's death?",
-          "answer": "Knives Out",
-          "note": "Rian Johnson. The sequels are Glass Onion and Wake Up Dead Man."
-        },
-        {
-          "prompt": "Which club pick is the OLDEST?",
+          "prompt": "Donnie Darko ½★ · A Dog's Purpose 5★ · Mickey 17 5★",
           "choices": [
-            "Cool Hand Luke",
-            "Lady Snowblood",
-            "Somewhere in Time",
-            "Top Gun"
+            "tracie220",
+            "Jz4495",
+            "Hope003",
+            "nrami"
           ],
-          "answer": "Cool Hand Luke",
-          "note": "1967. Lady Snowblood 1973, Somewhere in Time 1980, Top Gun 1986."
+          "answer": "Hope003",
+          "hint": "Whose ratings are these?"
         },
         {
-          "prompt": "Back to the club: which pick did Darren rate the lowest?",
+          "prompt": "Somewhere in Time 1★ · The Fifth Element 5★ · The Emperor's New Groove 5★",
           "choices": [
-            "The Vow",
-            "Somewhere in Time",
-            "A Dog's Purpose",
-            "What We Do in the Shadows"
+            "John",
+            "ZickiZach",
+            "Jaycoub",
+            "Cameron Peters"
           ],
-          "answer": "Somewhere in Time",
-          "note": "1★. The other three got 1.5★ from him."
+          "answer": "ZickiZach",
+          "hint": "Whose ratings are these?"
+        },
+        {
+          "prompt": "The Shape of Water 1★ · CODA 5★ · The Fifth Element 1½★",
+          "choices": [
+            "nrami",
+            "David",
+            "John",
+            "Blake Mammen"
+          ],
+          "answer": "John",
+          "hint": "Whose ratings are these?"
+        },
+        {
+          "prompt": "Somewhere in Time 4★ · Whiplash 2½★ · Hoodwinked! 5★",
+          "choices": [
+            "MajinJuan",
+            "mawod",
+            "Jaycoub",
+            "tracie220"
+          ],
+          "answer": "mawod",
+          "hint": "Whose ratings are these?"
         }
       ]
     }

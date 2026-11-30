@@ -1295,3 +1295,15 @@ select {
   flex: 1;
   min-width: 0;
 }
+
+.posters {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+.posters img {
+  height: 22vh;
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
