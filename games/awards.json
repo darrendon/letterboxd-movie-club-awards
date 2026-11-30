@@ -1097,39 +1097,63 @@
     },
     {
       "title": "True Colors",
-      "skip": true,
-      "blurb": "Shots from one movie stitched together, so all you have to go on is the color grade. Type the movie.",
-      "time": 40,
+      "blurb": "A whole movie squeezed into one strip of color, start to finish. Which film is it?",
+      "time": 35,
       "questions": [
         {
-          "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/colors-1.jpg"
+          "choices": [
+            "Legally Blonde",
+            "Barbie",
+            "La La Land",
+            "The Grand Budapest Hotel"
+          ],
+          "answer": "Barbie",
+          "image": "media/colors-1.png"
         },
         {
-          "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/colors-2.jpg"
+          "choices": [
+            "Se7en",
+            "Alien",
+            "The Matrix",
+            "Fight Club"
+          ],
+          "answer": "The Matrix",
+          "image": "media/colors-2.png"
         },
         {
-          "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/colors-3.jpg"
+          "choices": [
+            "Titanic",
+            "Gladiator",
+            "The Godfather",
+            "Pirates of the Caribbean"
+          ],
+          "answer": "Titanic",
+          "image": "media/colors-3.png"
         },
         {
-          "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/colors-4.jpg"
+          "choices": [
+            "Blade Runner 2049",
+            "Finding Nemo",
+            "Tron: Legacy",
+            "Avatar"
+          ],
+          "answer": "Avatar",
+          "image": "media/colors-4.png"
         },
         {
-          "type": "text",
           "prompt": "Which movie is this?",
-          "answer": "TODO",
-          "image": "media/colors-5.jpg"
+          "choices": [
+            "Gravity",
+            "Oppenheimer",
+            "Interstellar",
+            "The Dark Knight"
+          ],
+          "answer": "Interstellar",
+          "image": "media/colors-5.png"
         }
       ]
     },

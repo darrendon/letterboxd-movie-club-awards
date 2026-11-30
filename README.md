@@ -82,7 +82,7 @@ The party rounds:
 
 A bluff question can list `"posters": ["media/top4/tracie220-1.jpg", …]`: poster images for the real films, shown on the TV when the answer is revealed (files that aren't there are skipped). The game file already names `media/top4/<member>-1.jpg` to `-4.jpg` for each Fake Top 4 question.
 
-Any question can carry an `"image": "media/whatever.jpg"` (put the file in `media/`); it shows on the host screen and the TV, and the phones are told to look up. Add a `"reveal": "media/whatever-reveal.jpg"` and that picture replaces it when the answer is shown (The Invisibles uses this to bring the actors back). **True Colors** is still in the file with `"skip": true` and `TODO` answers: drop the images into `media/`, fill in the answers, remove the `skip`, and it's in the game.
+Any question can carry an `"image": "media/whatever.jpg"` (put the file in `media/`); it shows on the host screen and the TV, and the phones are told to look up. Add a `"reveal": "media/whatever-reveal.jpg"` and that picture replaces it when the answer is shown (The Invisibles uses this to bring the actors back). Set `"skip": true` on any round to leave it out for a night.
 
 | Field | What it does |
 | --- | --- |
@@ -105,7 +105,7 @@ To add another game, copy `awards.json`, add it to `games/index.json`, and it sh
 
 ## Making the True Colors strips
 
-Open `tools/palette.html` on the site (or straight from the repo folder). Drop in a movie file the browser can play, or a batch of screenshots from one film, press **Make strip**, and download the PNG: a timeline of the film's colors, left to right, like [CinePalette](https://cine-palette.vercel.app/). Nothing leaves your computer. Save it as `media/colors-N.png`, put the answer in the True Colors round, and remove its `skip`.
+Open `tools/palette.html` on the site (or straight from the repo folder). Drop in a movie file the browser can play, or a batch of screenshots from one film, press **Make strip**, and download the PNG: a timeline of the film's colors, left to right, like [CinePalette](https://cine-palette.vercel.app/). Nothing leaves your computer. Save it as `media/colors-N.png` and point a True Colors question at it.
 
 ## Sound cues
 
