@@ -21,6 +21,7 @@ import {
   SUGGESTED_TEAMS,
   setDoubleLookup,
   setPracticeLookup,
+  setTiebreakLookup,
   unreveal,
   syncQuestion,
   syncScreen,
@@ -107,20 +108,29 @@ const qid = (r = state.r, q = state.q) => `r${r}q${q}`;
 const round = () => game.rounds[state.r];
 const question = () => round().questions[state.q];
 const roundTime = (r = round()) => Number(r.time) || Number(game.time) || DEFAULT_TIME;
-const totalQuestions = () => game.rounds.reduce((n, r) => n + (r.practice ? 0 : r.questions.length), 0);
-const questionNo = () => game.rounds.slice(0, state.r).reduce((n, r) => n + (r.practice ? 0 : r.questions.length), 0) + state.q + 1;
-// Practice rounds (the warm-up) don't count and aren't numbered.
-const realRounds = () => game.rounds.filter((r) => !r.practice).length;
-const roundNoOf = (i) => game.rounds.slice(0, i + 1).filter((r) => !r.practice).length;
-const roundShort = (i = state.r) => (game.rounds[i].practice ? "Warm-up" : `Round ${roundNoOf(i)}`);
-const roundLabel = (i = state.r) => (game.rounds[i].practice ? "Warm-up · practice, no points" : `Round ${roundNoOf(i)} of ${realRounds()}`);
-const roundHead = (i = state.r) => (game.rounds[i].practice ? esc(game.rounds[i].title) : `${roundShort(i)}: ${esc(game.rounds[i].title)}`);
-const questionLabel = () => (round().practice ? "Practice question" : `Question ${questionNo()} of ${totalQuestions()}`);
+// Special rounds: the warm-up (practice, never counts) and sudden death (tiebreak, only splits ties). Neither is numbered.
+const special = (r) => (r.practice ? "Warm-up" : r.tiebreak ? "Sudden death" : null);
+const totalQuestions = () => game.rounds.reduce((n, r) => n + (special(r) ? 0 : r.questions.length), 0);
+const questionNo = () => game.rounds.slice(0, state.r).reduce((n, r) => n + (special(r) ? 0 : r.questions.length), 0) + state.q + 1;
+const realRounds = () => game.rounds.filter((r) => !special(r)).length;
+const roundNoOf = (i) => game.rounds.slice(0, i + 1).filter((r) => !special(r)).length;
+const roundShort = (i = state.r) => special(game.rounds[i]) || `Round ${roundNoOf(i)}`;
+const roundLabel = (i = state.r) => (game.rounds[i].practice ? "Warm-up · practice, no points" : game.rounds[i].tiebreak ? "Sudden death · tiebreaker" : `Round ${roundNoOf(i)} of ${realRounds()}`);
+const roundHead = (i = state.r) => (special(game.rounds[i]) ? esc(game.rounds[i].title) : `${roundShort(i)}: ${esc(game.rounds[i].title)}`);
+const questionLabel = () => (round().practice ? "Practice question" : round().tiebreak ? "Tiebreaker" : `Question ${questionNo()} of ${totalQuestions()}`);
+// Is first place shared right now? (decides whether sudden death is played)
+const tiedAtTop = () => teamStandings().filter((t) => t.rank === 1).length > 1;
 
 setQuestionLookup((id) => {
   if (!game || !id) return null;
   const m = /^r(\d+)q(\d+)$/.exec(id);
   return m ? game.rounds[+m[1]]?.questions[+m[2]] || null : null;
+});
+
+setTiebreakLookup((id) => {
+  if (!game || !id) return false;
+  const m = /^r(\d+)q(\d+)$/.exec(id);
+  return !!(m && game.rounds[+m[1]]?.tiebreak);
 });
 
 setPracticeLookup((id) => {
@@ -229,7 +239,11 @@ function advance() {
       }
       break;
     case "standings":
-      if (state.r + 1 < game.rounds.length) {
+      // Sudden death is only played when first place is shared.
+      if (state.r + 1 < game.rounds.length && game.rounds[state.r + 1].tiebreak && !tiedAtTop()) {
+        state.screen = "final";
+        playSoundEverywhere("winner");
+      } else if (state.r + 1 < game.rounds.length) {
         state.r += 1;
         state.q = 0;
         state.screen = "round";
@@ -622,9 +636,9 @@ function questionBody(q, { showAnswer, counts, items, groups, options, phase, st
         .map((x, i) => `<div class="order-item ${showAnswer ? "right" : ""}"><span class="letter">${showAnswer ? i + 1 : letters[i] || i + 1}</span><span>${esc(x)}</span>${showAnswer && q.meta?.[x] ? `<span class="meta">${esc(q.meta[x])}</span>` : ""}</div>`)
         .join("")}</div>`;
   }
-  if (type === "text") {
+  if (type === "text" || (type === "choice" && q.menu)) {
     return `${extras}
-      ${showAnswer ? `<div class="text-answer">${esc(q.answer)}</div>` : `<div class="text-blank">Type your answer on your phone</div>`}
+      ${showAnswer ? `<div class="text-answer">${esc(q.answer)}</div>` : `<div class="text-blank">${q.menu ? "Pick a name from the list on your phone" : "Type your answer on your phone"}</div>`}
       ${showAnswer && groups?.length ? `<div class="guesses">${groups.slice(0, 12).map((g) => `<span class="guess ${g.ok ? "ok" : ""}">${esc(g.text)}<b>×${g.count}</b></span>`).join("")}</div>` : ""}`;
   }
   if (type === "rare") {
@@ -754,7 +768,7 @@ function revealPanel() {
 function renderQuestion() {
   const q = question();
   const r = round();
-  const counts = state.revealed && qType(q) === "choice" ? choiceCounts(qid(), q.choices) : null;
+  const counts = state.revealed && qType(q) === "choice" && !q.menu ? choiceCounts(qid(), q.choices) : null;
   const items = qType(q) === "order" ? shownOrder(q, qid()) : null;
   const extras = questionExtras();
   const manualForm =
@@ -825,7 +839,7 @@ function standingsHtml(title, { showRound = true } = {}) {
           <span class="rank">${t.rank}</span>
           <span class="s-name">${esc(t.team)}${isSolo() ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</span>
           <span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span>
-          <span class="s-pts">${pts(t.pts)}${thisRound != null ? `<em>+${pts(thisRound)} this round</em>` : ""}</span>
+          <span class="s-pts">${pts(t.pts)}${t.tb ? `<em>sudden death ${pts(t.tb)}</em>` : thisRound != null ? `<em>+${pts(thisRound)} this round</em>` : ""}</span>
         </div>`;
       })
       .join("")}</div>${moreLine(rows.length)}`;
@@ -844,12 +858,14 @@ function mvpHtml(n = 5) {
 }
 
 function renderStandings() {
-  const last = state.r + 1 >= game.rounds.length;
+  const next = game.rounds[state.r + 1];
+  const last = !next || (next.tiebreak && !tiedAtTop());
+  const tie = next?.tiebreak && tiedAtTop();
   app.innerHTML = `${topbar()}<main class="screen standings-screen">
     <div class="round-no">After ${roundShort().toLowerCase()}: ${esc(round().title)}</div>
     ${standingsHtml("Standings")}
     ${mvpHtml()}
-    <p class="host-hint">${last ? "Space for the final results" : "Space for the next round"}</p>
+    <p class="host-hint">${tie ? "It's a tie at the top! Space for sudden death" : last ? "Space for the final results" : "Space for the next round"}</p>
   </main>${lbOverlay()}`;
   wireTopbar();
 }
@@ -917,8 +933,8 @@ function broadcast() {
           note: state.revealed ? q.note : null,
         }
       : null,
-    counts: q && state.revealed && qType(q) === "choice" ? choiceCounts(qid(), q.choices) : null,
-    groups: q && state.revealed && ["text", "rare"].includes(qType(q)) ? answerGroups(qid()) : null,
+    counts: q && state.revealed && qType(q) === "choice" && !q.menu ? choiceCounts(qid(), q.choices) : null,
+    groups: q && state.revealed && (["text", "rare"].includes(qType(q)) || q.menu) ? answerGroups(qid()) : null,
     extras: q ? questionExtras() : null,
     live: q && state.phase === "read" ? "📖 Listen to the reviews…" : q && state.open ? liveLine() : "",
     ballot: state?.screen === "ballot" ? ballotResults(ballot()) : null,
@@ -961,7 +977,7 @@ function renderBoard() {
     return `<h1 class="standings-title">${esc(title)}</h1><div class="standings">${v.teams
       .slice(0, STANDINGS_SHOWN)
       .map(
-        (t) => `<div class="standing rank-${t.rank}"><span class="rank">${t.rank}</span><span class="s-name">${esc(t.team)}${v.solo ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</span><span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span><span class="s-pts">${pts(t.pts)}${showRound ? `<em>+${pts(v.roundPts[t.team] || 0)} this round</em>` : ""}</span></div>`
+        (t) => `<div class="standing rank-${t.rank}"><span class="rank">${t.rank}</span><span class="s-name">${esc(t.team)}${v.solo ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</span><span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span><span class="s-pts">${pts(t.pts)}${t.tb ? `<em>sudden death ${pts(t.tb)}</em>` : showRound ? `<em>+${pts(v.roundPts[t.team] || 0)} this round</em>` : ""}</span></div>`
       )
       .join("")}</div>${moreLine(v.teams.length)}`;
   };

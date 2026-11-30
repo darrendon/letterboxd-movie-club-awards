@@ -1530,64 +1530,327 @@
     },
     {
       "title": "Whose Ratings?",
-      "blurb": "Last round, double points. Three club picks and how one member rated them. Whose Letterboxd is it?",
+      "blurb": "Last round, double points. Three club picks and how one member rated them. Whose Letterboxd is it? Pick from the whole club on your phone.",
       "double": true,
       "time": 90,
       "questions": [
         {
           "prompt": "A Dog's Purpose ½★ · The Matrix 5★ · Hoodwinked! 5★",
           "choices": [
-            "thatvietartist",
-            "mawod",
+            "adriannjrmz",
+            "Blake Mammen",
+            "Cameron Peters",
+            "cartersmiff",
+            "Darren",
+            "David",
+            "gracpar",
             "Hope003",
-            "MajinJuan"
+            "ireneoh04",
+            "Jaycoub",
+            "John",
+            "Jz4495",
+            "Liz",
+            "MajinJuan",
+            "MamonarnarFive",
+            "Marlaina",
+            "mawod",
+            "nrami",
+            "Samantha_plum",
+            "thatvietartist",
+            "tracie220",
+            "truepeace15",
+            "ZickiZach"
           ],
           "answer": "thatvietartist",
-          "hint": "Whose ratings are these?"
+          "hint": "Whose ratings are these? Pick from the whole club on your phone.",
+          "menu": true
         },
         {
           "prompt": "Donnie Darko ½★ · A Dog's Purpose 5★ · The Truman Show 3★",
           "choices": [
-            "tracie220",
-            "Jz4495",
+            "adriannjrmz",
+            "Blake Mammen",
+            "Cameron Peters",
+            "cartersmiff",
+            "Darren",
+            "David",
+            "gracpar",
             "Hope003",
-            "nrami"
+            "ireneoh04",
+            "Jaycoub",
+            "John",
+            "Jz4495",
+            "Liz",
+            "MajinJuan",
+            "MamonarnarFive",
+            "Marlaina",
+            "mawod",
+            "nrami",
+            "Samantha_plum",
+            "thatvietartist",
+            "tracie220",
+            "truepeace15",
+            "ZickiZach"
           ],
           "answer": "Hope003",
-          "hint": "Whose ratings are these?"
+          "hint": "Whose ratings are these? Pick from the whole club on your phone.",
+          "menu": true
         },
         {
           "prompt": "Somewhere in Time 1★ · The Fifth Element 5★ · The Emperor's New Groove 5★",
           "choices": [
-            "John",
-            "ZickiZach",
+            "adriannjrmz",
+            "Blake Mammen",
+            "Cameron Peters",
+            "cartersmiff",
+            "Darren",
+            "David",
+            "gracpar",
+            "Hope003",
+            "ireneoh04",
             "Jaycoub",
-            "Cameron Peters"
+            "John",
+            "Jz4495",
+            "Liz",
+            "MajinJuan",
+            "MamonarnarFive",
+            "Marlaina",
+            "mawod",
+            "nrami",
+            "Samantha_plum",
+            "thatvietartist",
+            "tracie220",
+            "truepeace15",
+            "ZickiZach"
           ],
           "answer": "ZickiZach",
-          "hint": "Whose ratings are these?"
+          "hint": "Whose ratings are these? Pick from the whole club on your phone.",
+          "menu": true
         },
         {
           "prompt": "The Shape of Water 1★ · CODA 5★ · The Fifth Element 1½★",
           "choices": [
-            "nrami",
+            "adriannjrmz",
+            "Blake Mammen",
+            "Cameron Peters",
+            "cartersmiff",
+            "Darren",
             "David",
+            "gracpar",
+            "Hope003",
+            "ireneoh04",
+            "Jaycoub",
             "John",
-            "Blake Mammen"
+            "Jz4495",
+            "Liz",
+            "MajinJuan",
+            "MamonarnarFive",
+            "Marlaina",
+            "mawod",
+            "nrami",
+            "Samantha_plum",
+            "thatvietartist",
+            "tracie220",
+            "truepeace15",
+            "ZickiZach"
           ],
           "answer": "John",
-          "hint": "Whose ratings are these?"
+          "hint": "Whose ratings are these? Pick from the whole club on your phone.",
+          "menu": true
         },
         {
           "prompt": "Somewhere in Time 4★ · Whiplash 2½★ · Hoodwinked! 5★",
           "choices": [
-            "MajinJuan",
-            "mawod",
+            "adriannjrmz",
+            "Blake Mammen",
+            "Cameron Peters",
+            "cartersmiff",
+            "Darren",
+            "David",
+            "gracpar",
+            "Hope003",
+            "ireneoh04",
             "Jaycoub",
-            "tracie220"
+            "John",
+            "Jz4495",
+            "Liz",
+            "MajinJuan",
+            "MamonarnarFive",
+            "Marlaina",
+            "mawod",
+            "nrami",
+            "Samantha_plum",
+            "thatvietartist",
+            "tracie220",
+            "truepeace15",
+            "ZickiZach"
           ],
           "answer": "mawod",
-          "hint": "Whose ratings are these?"
+          "hint": "Whose ratings are these? Pick from the whole club on your phone.",
+          "menu": true
+        }
+      ]
+    },
+    {
+      "title": "Sudden Death",
+      "tiebreak": true,
+      "blurb": "Only if it's tied at the top. One minute: name as many of this year's club picks as you can. Most names wins the tie.",
+      "time": 60,
+      "questions": [
+        {
+          "type": "list",
+          "prompt": "Name as many of this year's club picks as you can. One minute.",
+          "items": [
+            "The Secret Life of Walter Mitty",
+            "Avatar",
+            "Now You See Me: Now You Don't",
+            "Mickey 17",
+            "Isle of Dogs",
+            "Murder on the Orient Express",
+            "Baby Driver",
+            "The Vow",
+            "Midnight in Paris",
+            "Black Swan",
+            "Howl's Moving Castle",
+            "Amélie",
+            "The Truman Show",
+            "Somewhere in Time",
+            "Lady Snowblood",
+            "Top Gun",
+            "Donnie Darko",
+            "Ford v Ferrari",
+            "A Dog's Purpose",
+            "The Phantom of the Opera",
+            "Train to Busan",
+            "The Matrix",
+            "You've Got Mail",
+            "The Fifth Element",
+            "Cool Hand Luke",
+            "Level 16",
+            "CODA",
+            "The Shape of Water",
+            "Project Hail Mary",
+            "Instructions Not Included",
+            "(500) Days of Summer",
+            "The Emperor's New Groove",
+            "What We Do in the Shadows",
+            "Bullet Train",
+            "GoodFellas",
+            "Rush Hour",
+            "Whiplash",
+            "Captain Phillips",
+            "Hoodwinked!",
+            "Eternal Sunshine of the Spotless Mind"
+          ],
+          "aliases": {
+            "The Secret Life of Walter Mitty": [
+              "Walter Mitty",
+              "Secret Life of Walter Mitty"
+            ],
+            "Now You See Me: Now You Don't": [
+              "Now You See Me 3",
+              "NYSM3",
+              "NYSM 3",
+              "Now You See Me Now You Don't",
+              "Now You See Me"
+            ],
+            "Murder on the Orient Express": [
+              "Orient Express"
+            ],
+            "Howl's Moving Castle": [
+              "Howls Moving Castle",
+              "Howl"
+            ],
+            "Amélie": [
+              "Amelie"
+            ],
+            "The Truman Show": [
+              "Truman Show",
+              "Truman"
+            ],
+            "Top Gun": [
+              "Topgun"
+            ],
+            "Ford v Ferrari": [
+              "Ford vs Ferrari",
+              "Ford versus Ferrari",
+              "Ford v. Ferrari"
+            ],
+            "A Dog's Purpose": [
+              "Dogs Purpose",
+              "A Dogs Purpose"
+            ],
+            "The Phantom of the Opera": [
+              "Phantom of the Opera",
+              "Phantom"
+            ],
+            "The Matrix": [
+              "Matrix"
+            ],
+            "You've Got Mail": [
+              "Youve Got Mail",
+              "You Got Mail"
+            ],
+            "The Fifth Element": [
+              "Fifth Element",
+              "5th Element",
+              "The 5th Element"
+            ],
+            "Cool Hand Luke": [
+              "Coolhand Luke"
+            ],
+            "Level 16": [
+              "Level Sixteen"
+            ],
+            "The Shape of Water": [
+              "Shape of Water"
+            ],
+            "Project Hail Mary": [
+              "Hail Mary",
+              "PHM"
+            ],
+            "(500) Days of Summer": [
+              "500 Days of Summer",
+              "Five Hundred Days of Summer",
+              "500 Days"
+            ],
+            "The Emperor's New Groove": [
+              "Emperors New Groove",
+              "Emperor's New Groove",
+              "New Groove"
+            ],
+            "What We Do in the Shadows": [
+              "WWDITS",
+              "What We Do in Shadows"
+            ],
+            "GoodFellas": [
+              "Goodfellas",
+              "Good Fellas"
+            ],
+            "Captain Phillips": [
+              "Captain Philips"
+            ],
+            "Hoodwinked!": [
+              "Hoodwinked"
+            ],
+            "Eternal Sunshine of the Spotless Mind": [
+              "Eternal Sunshine"
+            ],
+            "Instructions Not Included": [
+              "No se aceptan devoluciones"
+            ],
+            "Lady Snowblood": [
+              "Snowblood"
+            ],
+            "Isle of Dogs": [
+              "Isle of Dog"
+            ],
+            "Mickey 17": [
+              "Mickey Seventeen",
+              "Mickey17"
+            ]
+          },
+          "each": 100
         }
       ]
     }

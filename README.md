@@ -30,6 +30,7 @@ While everyone is still eating, press **V** in the lobby (or the **Open ballot**
 - Answers close when the clock runs out, when you press **X**, or when you reveal. If you press Space to reveal while people are still answering and there's time left, the host screen asks for a second press. **U** undoes a reveal and reopens the question with its clock still running.
 - With speed scoring on, points start falling only after a 5-second grace period.
 - A round with `"practice": true` (the warm-up) runs like any other but its points never count, and it skips the standings.
+- If first place is shared after the last round, the host screen says so and Space starts **Sudden Death**: one minute to name as many of this year's club picks as you can. Those points only split the tie; they're never added to totals. If nobody is tied, Space goes straight to the final results.
 - The TV shows the top 10 in the standings; everyone sees the full list on their phone, plus where they stand after every reveal.
 
 ### Host shortcuts
@@ -103,6 +104,8 @@ Any question can carry an `"image": "media/whatever.jpg"` (put the file in `medi
 | `hints` | Hints players can open on their phone: `[{ "label": "Director", "text": "Bong Joon-ho" }, …]` |
 | `manualStart` | `true` holds the clock until the host presses Space (also allowed on a round) |
 | `practice` | On a round: `true` makes it a warm-up whose points don't count |
+| `tiebreak` | On a round: `true` makes it sudden death, played only when first place is shared |
+| `menu` | On a multiple-choice question: `true` shows the choices as a dropdown on phones (for long lists like everyone in the club) |
 | `top4` | Four film titles shown as posters |
 | `items`, `aliases` | Bluff / list / rare: the accepted answers, and other spellings for each |
 | `each` | List: points per correct title (default 100) |

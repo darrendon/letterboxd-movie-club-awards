@@ -572,13 +572,21 @@ export function setDoubleLookup(fn) {
   doubleFor = fn;
 }
 
+let tiebreakFor = () => false;
+// ...and which questions are the sudden-death tiebreaker (only split ties, never add to totals).
+export function setTiebreakLookup(fn) {
+  tiebreakFor = fn;
+}
+export const isTiebreak = (qid) => tiebreakFor(qid);
+
 let practiceFor = () => false;
 // ...and which questions are practice (shown and scored on the phone, but never counted).
 export function setPracticeLookup(fn) {
   practiceFor = fn;
 }
 export const isPractice = (qid) => practiceFor(qid);
-const counted = () => aud.revealed.filter((qid) => !practiceFor(qid));
+const counted = () => aud.revealed.filter((qid) => !practiceFor(qid) && !tiebreakFor(qid));
+const tiebreakQids = () => aud.revealed.filter((qid) => tiebreakFor(qid));
 
 // Individual totals.
 export function scores() {
@@ -621,15 +629,18 @@ export function teamStandings() {
       pts += r.pts;
       right += r.right;
     }
+    let tb = 0;
+    for (const qid of tiebreakQids()) tb += teamPointsOn(qid, team).pts;
     const size = Object.values(aud.players).filter((p) => p.team === team).length;
-    return { team, pts, right, size };
+    return { team, pts, tb, right, size };
   });
-  rows.sort((a, b) => b.pts - a.pts || a.team.localeCompare(b.team));
+  rows.sort((a, b) => b.pts - a.pts || b.tb - a.tb || a.team.localeCompare(b.team));
   let rank = 0;
   let prev = null;
   rows.forEach((r, i) => {
-    if (r.pts !== prev) rank = i + 1;
-    prev = r.pts;
+    const key = r.pts + ":" + r.tb;
+    if (key !== prev) rank = i + 1;
+    prev = key;
     r.rank = rank;
   });
   return rows;
@@ -792,7 +803,7 @@ function publishNow() {
     teamList: aud.teams,
     count: rows.length,
     solo: isSolo(),
-    teams: teams.map((t) => [t.team, t.pts, t.rank, t.size]),
+    teams: teams.map((t) => [t.team, t.pts, t.rank, t.size, t.tb || 0]),
     top: rows.slice(0, 5).map((r) => [r.name, r.pts, r.rank, r.team]),
     players,
     screen: screenInfo,
@@ -806,6 +817,8 @@ function publishNow() {
           left: c.open ? Math.max(0, c.time * 1000 - (Date.now() - (aud.opened[openKey] || Date.now()))) : 0,
           round: c.round || "",
           practice: practiceFor(c.qid),
+          tiebreak: tiebreakFor(c.qid),
+          menu: !!q.menu,
           text: q.prompt,
           type,
           phase: c.phase || null,

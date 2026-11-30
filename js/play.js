@@ -246,7 +246,7 @@ function questionHtml(mine) {
     return `<div class="pp-wait"><p class="pp-big">${sc.screen === "final" ? "🏆" : "You're in!"}</p><p>${esc(line)}</p>${lastResult(mine)}</div>`;
   }
   return `<div class="pp-q ${q.double ? "million" : ""}">
-    <div class="pp-grade">${esc(q.round)}${q.double ? " · Double points" : ""}${q.practice ? " · practice, no points" : ""}</div>
+    <div class="pp-grade">${esc(q.round)}${q.double ? " · Double points" : ""}${q.practice ? " · practice, no points" : ""}${q.tiebreak ? " · tiebreaker" : ""}</div>
     <div class="pp-text">${esc(q.text)}</div>
     ${q.image ? `<p class="small">🖼 Look at the picture on the TV.</p>` : ""}
     ${q.rank ? `<p class="small">#${q.rank} in the Letterboxd Top 500</p>` : ""}
@@ -388,6 +388,20 @@ function renderForm(mine) {
   } else if (key.startsWith("choices")) {
     const sel = picked?.qid === q.qid ? picked.text : null;
     const list = q.choices;
+    if (q.menu) {
+      // Long lists (everyone in the club) come as a dropdown.
+      el.innerHTML = `<div class="pp-form">
+        <label for="pp-menu">Pick one <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
+        <select id="pp-menu"><option value="">Choose…</option>${list.map((c) => `<option value="${esc(c)}" ${sel === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <button class="btn primary big" id="pp-lock" ${sel ? "" : "disabled"}>${sel ? `Lock in “${esc(sel)}”` : "Choose a name"}</button>
+      </div>`;
+      document.getElementById("pp-menu").onchange = (e) => {
+        picked = { qid: q.qid, text: e.target.value || null };
+        render();
+      };
+      document.getElementById("pp-lock").onclick = () => sel && sendAnswer(sel);
+      return;
+    }
     el.innerHTML = `<div class="pp-form">
       <label>Pick one <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
       <div class="pp-choices">${list
@@ -536,6 +550,7 @@ const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd
 // Where you stand after a reveal: "You're 4th of 18 · 120 behind Hope".
 function rankLine(mine) {
   if (view.q?.practice) return `<p class="pp-rank">Practice question: nothing counts yet.</p>`;
+  if (view.q?.tiebreak) return `<p class="pp-rank">Tiebreaker: this only splits players who are tied.</p>`;
   const rows = view.teams || [];
   const myRow = view.solo ? mine?.t : me.team;
   const i = rows.findIndex((t) => t[0] === myRow);
