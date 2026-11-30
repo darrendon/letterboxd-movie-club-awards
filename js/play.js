@@ -5,7 +5,7 @@
 // the answer is revealed on the TV. Faster right answers are worth more.
 
 import { Relay, brokerFor, cleanCode, TOPIC_ROOT } from "./relay.js?v=__V__";
-import { speedPoints, MAX_POINTS, MIN_POINTS, DEFAULT_TIME, ORDER_SEP } from "./audience.js?v=__V__";
+import { speedPoints, MAX_POINTS, MIN_POINTS, DEFAULT_TIME, ORDER_SEP, FOOL_POINTS } from "./audience.js?v=__V__";
 
 const STORE_KEY = "mcawards.play.v1";
 
@@ -50,6 +50,9 @@ let joinError = "";
 let lastJoinSent = 0;
 let resendTimer = null;
 let formKey = "";
+let lastPhase = null;
+let listSent = { qid: null, items: [] }; // titles this phone has sent on a name-as-many question
+let voted = load()?.voted || {}; // ballot: code -> picks
 const firstSeen = {}; // qid -> when this phone first saw the question open
 const timeFor = {}; // qid -> seconds
 
@@ -69,14 +72,24 @@ function connect() {
       view = m;
       const mine = m.players?.[me.id];
       if (!m.closed && (!mine || mine.t !== me.team)) sendJoin();
-      if (m.q?.open && !firstSeen[m.q.qid]) {
+      if (m.q?.open) {
         // The host tells us how long is left, so a late joiner's clock is right too.
-        firstSeen[m.q.qid] = Date.now() - (m.q.time * 1000 - (m.q.left ?? m.q.time * 1000));
-        timeFor[m.q.qid] = m.q.time;
+        const k = clockKey(m.q);
+        if (!firstSeen[k]) {
+          firstSeen[k] = Date.now() - (m.q.time * 1000 - (m.q.left ?? m.q.time * 1000));
+          timeFor[k] = m.q.time;
+        }
       }
       if (pending && (pending.qid !== m.q?.qid || mine?.g)) pending = null;
       if (picked && picked.qid !== m.q?.qid) picked = null;
       if (ordered && ordered.qid !== m.q?.qid) ordered = null;
+      if (m.q?.type === "bluff" && m.q.phase !== lastPhase) {
+        // Writing → picking: the "sent" state belongs to the old phase.
+        pending = null;
+        picked = null;
+        lastPhase = m.q.phase;
+      }
+      if (listSent.qid && listSent.qid !== m.q?.qid) listSent = { qid: null, items: [] };
       // If the host dropped the team we picked, pick again.
       if (me.team && m.teamList && !m.teamList.includes(me.team)) {
         me.team = "";
@@ -95,6 +108,8 @@ function connect() {
   status = "connecting";
 }
 
+const clockKey = (q) => (q ? q.qid + (q.phase === "pick" ? ":pick" : "") : "");
+
 function sendJoin(force = false) {
   if (!relay) return;
   if (!force && Date.now() - lastJoinSent < 3000) return;
@@ -104,14 +119,32 @@ function sendJoin(force = false) {
 
 setInterval(() => sendJoin(true), 25000);
 
-function sendAnswer(text) {
+// Name-as-many: every title goes straight out; the host tells us which ones counted.
+function sendListItem(text) {
+  const q = view?.q;
+  if (!q?.open || !text) return;
+  if (listSent.qid !== q.qid) listSent = { qid: q.qid, items: [] };
+  listSent.items.push(text);
+  relay.publish(topic + "/h", { t: "answer", id: me.id, qid: q.qid, text, phase: "list" });
+  render();
+}
+
+function sendVote(picks) {
+  voted[me.code] = picks;
+  me.voted = voted;
+  store();
+  relay.publish(topic + "/h", { t: "vote", id: me.id, name: me.name, votes: picks });
+  render();
+}
+
+function sendAnswer(text, extra = {}) {
   const q = view?.q;
   if (!q?.open) return;
   pending = { qid: q.qid, text };
   const keep = Object.entries(me.last || {}).slice(-5);
   me.last = Object.fromEntries([...keep, [q.qid, text]]);
   store();
-  const msg = { t: "answer", id: me.id, qid: q.qid, text };
+  const msg = { t: "answer", id: me.id, qid: q.qid, text, ...extra };
   relay.publish(topic + "/h", msg);
   clearInterval(resendTimer);
   let tries = 0;
@@ -168,7 +201,25 @@ function render() {
     }</div>`;
   const viewHtml = questionHtml(mine);
   const viewEl = document.getElementById("pp-view");
-  if (viewEl.innerHTML !== viewHtml) viewEl.innerHTML = viewHtml;
+  if (viewEl.innerHTML !== viewHtml) {
+    viewEl.innerHTML = viewHtml;
+    const bf = document.getElementById("pp-ballot");
+    if (bf) {
+      bf.onsubmit = (e) => {
+        e.preventDefault();
+        const picks = {};
+        (view.ballot.categories || []).forEach((c, i) => (picks[i] = bf.elements["c" + i]?.value || ""));
+        sendVote(picks);
+      };
+      for (const r of bf.querySelectorAll("input[type=radio]")) r.onchange = () => r.closest(".pp-choices").querySelectorAll(".pp-choice").forEach((l) => l.classList.toggle("on", l.querySelector("input").checked));
+    }
+    document.getElementById("pp-revote")?.addEventListener("click", () => {
+      delete voted[me.code];
+      me.voted = voted;
+      store();
+      render();
+    });
+  }
   renderForm(mine);
   document.getElementById("pp-lb").innerHTML = lbHtml(mine);
 }
@@ -177,6 +228,7 @@ function questionHtml(mine) {
   if (!view) return `<div class="pp-wait"><div class="pp-spinner"></div><p>${status === "down" ? "Reconnecting…" : "Connecting to the game…"}</p></div>`;
   if (view.closed) return `<div class="pp-wait"><p>The host has turned off play-along for now.</p></div>`;
   const q = view.q;
+  if (!q && view.ballot) return ballotHtml();
   if (!q) {
     const sc = view.screen || {};
     let line = "Questions show up here as soon as they're on the TV. Keep this page open.";
@@ -188,6 +240,7 @@ function questionHtml(mine) {
   return `<div class="pp-q ${q.double ? "million" : ""}">
     <div class="pp-grade">${esc(q.round)}${q.double ? " · Double points" : ""}</div>
     <div class="pp-text">${esc(q.text)}</div>
+    ${q.image ? `<p class="small">🖼 Look at the picture on the TV.</p>` : ""}
     ${q.quote ? `<blockquote class="pp-quote">“${esc(q.quote)}”</blockquote>` : ""}
     ${q.top4 ? `<ol class="pp-top4">${q.top4.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
     ${q.hint ? `<p class="small">${esc(q.hint)}</p>` : ""}
@@ -198,22 +251,58 @@ function questionHtml(mine) {
 function revealHtml(mine) {
   const g = mine?.g;
   const st = view.stats;
+  const x = mine?.x || {};
+  const type = view.q.type;
   let line = `<p class="pp-res none">You didn't answer this one.</p>`;
   if (Array.isArray(g)) {
     line = g[0] ? `<p class="pp-res ok">✓ You got it! <strong>+${pts(g[1])}</strong></p>` : `<p class="pp-res no">✗ You said “${esc(g[2])}”</p>`;
   }
+  if (type === "list") {
+    const n = x.hits?.length || 0;
+    line = `<p class="pp-res ${n ? "ok" : "none"}">You named <strong>${n}</strong>${n ? `: ${esc(x.hits.join(", "))}` : ""} <strong>+${pts(g?.[1] || 0)}</strong></p>`;
+  } else if (type === "bluff") {
+    const parts = [];
+    if (g?.[0]) parts.push(`✓ you found a real one`);
+    else if (g) parts.push(`✗ “${esc(g[2])}” was a bluff`);
+    if (x.fooled) parts.push(`😈 your bluff “${esc(x.bluff)}” fooled ${x.fooled}`);
+    else if (x.bluff) parts.push(`your bluff “${esc(x.bluff)}” fooled nobody`);
+    line = `<p class="pp-res ${(g?.[1] || 0) > 0 ? "ok" : "no"}">${parts.join(" · ") || "You sat this one out."} <strong>+${pts(g?.[1] || 0)}</strong></p>`;
+  } else if (type === "rare") {
+    if (g) line = g[0] ? `<p class="pp-res ok">✓ “${esc(g[2])}” counts. <strong>+${pts(g[1])}</strong> ${g[1] >= 1000 ? "Nobody else said it!" : ""}</p>` : `<p class="pp-res no">✗ “${esc(g[2])}” wasn't on the list.</p>`;
+  } else if (type === "manual") {
+    line = "";
+  }
   const team = st?.teams?.find((t) => t.team === me.team);
   const ans =
-    view.q.type === "order"
+    type === "order"
       ? `<ol class="pp-order-answer">${String(view.answer).split(ORDER_SEP).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`
       : esc(view.answer);
-  if (Array.isArray(g) && !g[0] && g[1] > 0) line = `<p class="pp-res ok">Partly right: <strong>+${pts(g[1])}</strong></p>`;
+  if (type === "order" && Array.isArray(g) && !g[0] && g[1] > 0) line = `<p class="pp-res ok">Partly right: <strong>+${pts(g[1])}</strong></p>`;
+  const label = type === "order" ? (view.q.ends ? esc(view.q.ends[0]) + " → " + esc(view.q.ends[1]) : "Right order") : type === "bluff" ? "The real Top 4" : type === "list" || type === "rare" ? "The list" : type === "manual" ? "Results" : "Answer";
   return `<div class="pp-reveal">
-    <div class="pp-answer"><span>${view.q.type === "order" ? (view.q.ends ? esc(view.q.ends[0]) + " → " + esc(view.q.ends[1]) : "Right order") : "Answer"}</span>${ans}</div>
+    ${type === "manual" ? "" : `<div class="pp-answer"><span>${label}</span>${ans}</div>`}
     ${line}
     ${team ? `<p class="small">${esc(me.team)}: ${team.right}/${team.size} right, <b>+${pts(team.pts)}</b> team points</p>` : ""}
     ${st ? `<p class="small">${st.right} of ${st.answered} got it${st.fastest ? ` · fastest: ${esc(st.fastest.name)} in ${st.fastest.secs}s` : ""}</p>` : ""}
   </div>`;
+}
+
+function ballotHtml() {
+  const cats = view.ballot.categories || [];
+  const done = voted[me.code];
+  if (done) {
+    return `<div class="pp-q"><div class="pp-grade">Oscars ballot</div><div class="pp-text">🗳 Your ballot is in.</div>
+      <ol class="pp-top4">${cats.map((c, i) => `<li><span class="small">${esc(c.title)}:</span> ${esc(done[i] || "—")}</li>`).join("")}</ol>
+      <p class="small"><button class="link" id="pp-revote">Change my votes</button></p></div>`;
+  }
+  return `<div class="pp-q"><div class="pp-grade">Oscars ballot</div><div class="pp-text">Vote for this year's club awards. Results are on the TV before trivia starts.</div>
+    <form id="pp-ballot" class="pp-form pp-ballot">${cats
+      .map(
+        (c, i) => `<fieldset><legend>${esc(c.title)}</legend><div class="pp-choices">${(c.nominees || [])
+          .map((n, j) => `<label class="pp-choice pp-radio"><input type="radio" name="c${i}" value="${esc(n)}" required><span>${j + 1}</span>${esc(n)}</label>`)
+          .join("")}</div></fieldset>`
+      )
+      .join("")}<button class="btn primary big" type="submit">Cast my ballot</button></form></div>`;
 }
 
 function lastResult(mine) {
@@ -224,14 +313,16 @@ function lastResult(mine) {
 function worthNow() {
   const q = view?.q;
   if (!q) return 0;
-  const w = speedPoints(Date.now() - (firstSeen[q.qid] || Date.now()), timeFor[q.qid] || DEFAULT_TIME);
+  const k = clockKey(q);
+  const w = speedPoints(Date.now() - (firstSeen[k] || Date.now()), timeFor[k] || DEFAULT_TIME);
   return q.double ? w * 2 : w;
 }
 function secondsLeft() {
   const q = view?.q;
   if (!q) return 0;
-  const t = (timeFor[q.qid] || DEFAULT_TIME) * 1000;
-  return Math.max(0, Math.ceil((t - (Date.now() - (firstSeen[q.qid] || Date.now()))) / 1000));
+  const k = clockKey(q);
+  const t = (timeFor[k] || DEFAULT_TIME) * 1000;
+  return Math.max(0, Math.ceil((t - (Date.now() - (firstSeen[k] || Date.now()))) / 1000));
 }
 
 // The answer form is only rebuilt when it has to be.
@@ -240,30 +331,77 @@ function renderForm(mine) {
   const q = view?.q;
   let key = "none";
   if (view && !view.closed && q?.open) {
-    if (mine?.g) key = "locked:" + q.qid;
+    const phase = q.phase || "";
+    if (q.type === "manual") key = "manual:" + q.qid;
+    else if (q.type === "list") key = "list:" + q.qid + ":" + (listSent.qid === q.qid ? listSent.items.length : 0) + ":" + (mine?.x?.hits?.length || 0);
+    else if (q.type === "bluff" && phase === "write" && (mine?.x?.bluff || pending?.qid === q.qid)) key = "bluffed:" + q.qid;
+    else if (q.type === "bluff" && phase === "write") key = "bluff:" + q.qid;
+    else if (q.type === "bluff" && mine?.g) key = "locked:" + q.qid + ":pick";
+    else if (q.type === "bluff" && pending?.qid === q.qid) key = "sending:" + q.qid + ":pick";
+    else if (q.type === "bluff") key = "options:" + q.qid + ":" + (picked?.qid === q.qid ? picked.text : "");
+    else if (mine?.g) key = "locked:" + q.qid;
     else if (pending?.qid === q.qid) key = "sending:" + q.qid;
     else if (q.type === "order") key = "order:" + q.qid + ":" + (ordered?.qid === q.qid ? ordered.list.join("|") : "");
-    else if (q.type === "text") key = "text:" + q.qid;
+    else if (q.type === "text" || q.type === "rare") key = "text:" + q.qid;
     else key = "choices:" + q.qid + ":" + (picked?.qid === q.qid ? picked.text : "");
   } else if (q && !q.open && !q.revealed) key = "closed:" + q.qid;
   if (key === formKey) return updateWorth();
   formKey = key;
-  if (key.startsWith("choices")) {
+  if (key.startsWith("choices") || key.startsWith("options")) {
     const sel = picked?.qid === q.qid ? picked.text : null;
+    const list = key.startsWith("options") ? q.options || [] : q.choices;
+    const myBluff = mine?.x?.bluff;
     el.innerHTML = `<div class="pp-form">
-      <label>Pick one <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
-      <div class="pp-choices">${q.choices
-        .map((c, i) => `<button class="pp-choice ${sel === c ? "on" : ""}" data-i="${i}"><span>${String.fromCharCode(65 + i)}</span>${esc(c)}</button>`)
+      <label>${key.startsWith("options") ? "Which one is really in the Top 4?" : "Pick one"} <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
+      <div class="pp-choices">${list
+        .map((c, i) => `<button class="pp-choice ${sel === c ? "on" : ""} ${c === myBluff ? "mine" : ""}" data-i="${i}" ${c === myBluff ? "disabled" : ""}><span>${String.fromCharCode(65 + i)}</span>${esc(c)}${c === myBluff ? " <em>(yours)</em>" : ""}</button>`)
         .join("")}</div>
       <button class="btn primary big" id="pp-lock" ${sel ? "" : "disabled"}>${sel ? `Lock in “${esc(sel)}”` : "Tap an answer"}</button>
     </div>`;
     for (const b of el.querySelectorAll(".pp-choice")) {
       b.onclick = () => {
-        picked = { qid: q.qid, text: q.choices[Number(b.dataset.i)] };
+        picked = { qid: q.qid, text: list[Number(b.dataset.i)] };
         render();
       };
     }
     document.getElementById("pp-lock").onclick = () => sel && sendAnswer(sel);
+  } else if (key.startsWith("bluff:")) {
+    el.innerHTML = `<form class="pp-form" id="pp-ans" autocomplete="off">
+      <label for="pp-text">Your bluff <span class="pp-worth"><span id="pp-left"></span>s</span></label>
+      <input id="pp-text" maxlength="80" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="A film that could be in their Top 4">
+      <button class="btn primary big" type="submit">Send my bluff</button>
+      <p class="small">Make it believable. You get ${pts(FOOL_POINTS)} points for every player who falls for it. Then you'll pick the real one.</p>
+    </form>`;
+    document.getElementById("pp-ans").onsubmit = (e) => {
+      e.preventDefault();
+      const text = document.getElementById("pp-text").value.trim();
+      if (!text) return;
+      document.getElementById("pp-text").blur();
+      sendAnswer(text, { phase: "write" });
+    };
+  } else if (key.startsWith("bluffed")) {
+    el.innerHTML = `<div class="pp-locked">😈 Bluff sent${mine?.x?.bluff ? `<strong>${esc(mine.x.bluff)}</strong>` : ""}<span class="small">When everyone's in, you'll pick the real one from the mix.</span></div>`;
+  } else if (key.startsWith("list")) {
+    const hits = mine?.x?.hits || [];
+    const sent = listSent.qid === q.qid ? listSent.items : [];
+    const dup = sent.filter((t) => !hits.some((h) => h.toLowerCase() === t.toLowerCase()));
+    el.innerHTML = `<form class="pp-form" id="pp-ans" autocomplete="off">
+      <label for="pp-text">Name one, send, name another <span class="pp-worth">${pts(q.each || 100)} each · <span id="pp-left"></span>s</span></label>
+      <div class="row"><input id="pp-text" maxlength="80" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="A film title"><button class="btn primary" type="submit">Add</button></div>
+      <p class="pp-hits">${hits.length ? `✓ ${hits.length} so far: ${hits.map((h) => `<b>${esc(h)}</b>`).join(", ")}` : "Nothing counted yet."}${dup.length ? `<br><span class="small">Not counted: ${esc(dup.slice(-3).join(", "))}</span>` : ""}</p>
+    </form>`;
+    const input = document.getElementById("pp-text");
+    document.getElementById("pp-ans").onsubmit = (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      sendListItem(text);
+      setTimeout(() => document.getElementById("pp-text")?.focus(), 0);
+    };
+    input.focus();
+  } else if (key.startsWith("manual")) {
+    el.innerHTML = `<div class="pp-locked">📺 This one's played on the big screen<span class="small">The host enters the results.</span></div>`;
   } else if (key.startsWith("order")) {
     const list = ordered?.qid === q.qid ? ordered.list : [];
     const items = q.items || [];
@@ -299,7 +437,7 @@ function renderForm(mine) {
       <label for="pp-text">Your answer <span class="pp-worth">worth <b id="pp-worth"></b> · <span id="pp-left"></span>s</span></label>
       <input id="pp-text" maxlength="80" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Type your answer">
       <button class="btn primary big" type="submit">Lock it in</button>
-      <p class="small">Spelling doesn't have to be perfect. Last names are fine for people.</p>
+      <p class="small">${q.type === "rare" ? `Pick something nobody else will: ${pts(1000)} if you're the only one with it, less the more people match you.` : "Spelling doesn't have to be perfect. Last names are fine for people."}</p>
     </form>`;
     document.getElementById("pp-ans").onsubmit = (e) => {
       e.preventDefault();
@@ -325,7 +463,7 @@ function updateWorth() {
   if (w) w.textContent = pts(worthNow());
   const l = document.getElementById("pp-left");
   if (l) l.textContent = secondsLeft();
-  if (view?.q?.open && secondsLeft() === 0 && /^(choices|order|text)/.test(formKey)) {
+  if (view?.q?.open && secondsLeft() === 0 && /^(choices|options|order|text|bluff:|list)/.test(formKey)) {
     formKey = "";
     document.getElementById("pp-form").innerHTML = `<div class="pp-locked">⏱ Time's up<span class="small">Eyes on the TV for the answer.</span></div>`;
   }

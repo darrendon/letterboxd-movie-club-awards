@@ -1156,3 +1156,142 @@ select {
   color: var(--muted);
   font-size: 1rem;
 }
+
+/* ---- new round types ---- */
+.qimg {
+  display: block;
+  max-width: min(100%, 1100px);
+  max-height: 48vh;
+  margin: 0 auto 1rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+.guesses.big .guess {
+  font-size: 1.15rem;
+  padding: 0.5rem 0.9rem;
+}
+.guess.bad {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.guess em {
+  font-style: normal;
+  color: var(--gold);
+  margin-left: 0.4em;
+}
+.choice.fake {
+  opacity: 0.55;
+}
+.choice .by {
+  display: block;
+  font-size: 0.7em;
+  font-style: normal;
+  color: var(--muted, #9ab);
+  margin-top: 0.2em;
+}
+.bluff-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.manual-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin: 1rem 0;
+}
+.manual-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem auto;
+  padding: 0.8rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+.manual-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+.manual-form select {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background: #0f1317;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.ballot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem auto 0;
+  padding: 0.6rem 1rem;
+  border: 1px dashed rgba(232, 192, 96, 0.5);
+  border-radius: 12px;
+}
+.ballot-live {
+  text-align: center;
+  color: var(--gold);
+  font-size: 1.3rem;
+  margin: 0.4rem 0 0.8rem;
+}
+.ballot-title {
+  color: var(--gold);
+}
+.ballot-results .s-pts {
+  min-width: 6em;
+  text-align: right;
+}
+.ballot-foot {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-top: 1.2rem;
+}
+.ballot-foot b {
+  color: var(--gold);
+}
+/* phone */
+.pp-ballot fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.1rem;
+}
+.pp-ballot legend {
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+.pp-radio input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.pp-choice.mine {
+  opacity: 0.5;
+}
+.pp-choice em {
+  font-size: 0.8em;
+  color: var(--gold);
+  font-style: normal;
+}
+.pp-hits {
+  margin: 0.6rem 0 0;
+  line-height: 1.5;
+}
+.pp-hits b {
+  color: var(--green, #00e054);
+}
+.pp-form .row {
+  display: flex;
+  gap: 0.5rem;
+}
+.pp-form .row input {
+  flex: 1;
+  min-width: 0;
+}

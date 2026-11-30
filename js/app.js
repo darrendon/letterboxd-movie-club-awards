@@ -36,6 +36,15 @@ import {
   answerText,
   answerGroups,
   flipAnswers,
+  bluffOptions,
+  setManual,
+  setQuestionLookup,
+  syncBallot,
+  ballotResults,
+  ballotCount,
+  resetBallot,
+  rarePoints,
+  FOOL_POINTS,
   ORDER_SEP,
   DEFAULT_TIME,
   MAX_POINTS,
@@ -62,8 +71,10 @@ let clockTimer = null;
 
 // Screens: start | lobby | round | question | standings | final
 function fresh() {
-  return { screen: "lobby", r: 0, q: 0, open: false, revealed: false, timeUp: false, lb: false };
+  return { screen: "lobby", r: 0, q: 0, open: false, revealed: false, timeUp: false, lb: false, phase: null, ballotOpen: false, b: 0 };
 }
+
+const ballot = () => (game?.ballot?.categories?.length ? game.ballot.categories : null);
 
 function save() {
   try {
@@ -94,6 +105,12 @@ const roundTime = (r = round()) => Number(r.time) || Number(game.time) || DEFAUL
 const totalQuestions = () => game.rounds.reduce((n, r) => n + r.questions.length, 0);
 const questionNo = () => game.rounds.slice(0, state.r).reduce((n, r) => n + r.questions.length, 0) + state.q + 1;
 
+setQuestionLookup((id) => {
+  if (!game || !id) return null;
+  const m = /^r(\d+)q(\d+)$/.exec(id);
+  return m ? game.rounds[+m[1]]?.questions[+m[2]] || null : null;
+});
+
 setDoubleLookup((id) => {
   if (!game || !id) return false;
   const m = /^r(\d+)q(\d+)$/.exec(id);
@@ -109,6 +126,8 @@ async function loadGame(id) {
   if (!res.ok) throw new Error(`Couldn't load games/${id}.json`);
   const g = await res.json();
   g.id = id;
+  // A round marked "skip": true is left out (for rounds that still need images or answers).
+  g.rounds = (g.rounds || []).filter((r) => !r.skip);
   return g;
 }
 
@@ -136,27 +155,35 @@ function advance() {
   }
   switch (state.screen) {
     case "lobby":
+      state.ballotOpen = false;
       state.screen = "round";
       playSoundEverywhere("round");
       break;
+    case "ballot":
+      if (state.b + 1 < ballot().length) state.b += 1;
+      else {
+        state.screen = "round";
+        playSoundEverywhere("round");
+      }
+      break;
     case "round":
       state.screen = "question";
-      state.open = true;
-      state.revealed = false;
-      state.timeUp = false;
-      playSoundEverywhere("question");
+      openQuestion();
       break;
     case "question":
-      if (!state.revealed) {
+      if (!state.revealed && qType(question()) === "bluff" && state.phase === "write") {
+        // Everyone has written a bluff; now everyone picks.
+        state.phase = "pick";
+        state.open = true;
+        state.timeUp = false;
+        playSoundEverywhere("question");
+      } else if (!state.revealed) {
         state.open = false;
         state.revealed = true;
         playSoundEverywhere("reveal");
       } else if (state.q + 1 < round().questions.length) {
         state.q += 1;
-        state.open = true;
-        state.revealed = false;
-        state.timeUp = false;
-        playSoundEverywhere("question");
+        openQuestion();
       } else {
         state.screen = "standings";
         playSoundEverywhere("standings");
@@ -180,6 +207,32 @@ function advance() {
   render();
 }
 
+function openQuestion() {
+  const t = qType(question());
+  state.revealed = false;
+  state.timeUp = false;
+  state.phase = t === "bluff" ? "write" : null;
+  state.open = t !== "manual"; // the tournament is scored by hand, nothing to open
+  playSoundEverywhere("question");
+}
+
+// Ballot: open it from the lobby, show the results category by category.
+function toggleBallot() {
+  if (!ballot() || state.screen !== "lobby") return;
+  state.ballotOpen = !state.ballotOpen;
+  save();
+  render();
+}
+function showBallotResults() {
+  if (!ballot() || state.screen !== "lobby") return;
+  state.ballotOpen = false;
+  state.screen = "ballot";
+  state.b = 0;
+  playSoundEverywhere("standings");
+  save();
+  render();
+}
+
 function back() {
   if (!state) return;
   if (state.screen === "question" && !state.revealed) {
@@ -198,6 +251,9 @@ function back() {
   } else if (state.screen === "round" && state.r > 0) {
     state.r -= 1;
     state.screen = "standings";
+  } else if (state.screen === "ballot") {
+    if (state.b > 0) state.b -= 1;
+    else state.screen = "lobby";
   } else if (state.screen === "final") {
     state.screen = "standings";
   }
@@ -225,16 +281,18 @@ function render() {
   if (!game || !state) {
     syncQuestion(null);
     syncScreen({ screen: "start" });
+    syncBallot(null);
     renderStart();
   } else {
     const onQ = state.screen === "question";
     syncQuestion(
       onQ
-        ? { qid: qid(), open: state.open, revealed: state.revealed, q: question(), time: roundTime(), double: !!round().double, round: round().title }
+        ? { qid: qid(), open: state.open, revealed: state.revealed, q: question(), time: roundTime(), double: !!round().double, round: round().title, phase: state.phase }
         : null
     );
     syncScreen({ screen: state.screen, roundTitle: round()?.title || "", roundNo: state.r + 1, roundCount: game.rounds.length, title: game.title });
-    const fn = { lobby: renderLobby, round: renderRound, question: renderQuestion, standings: renderStandings, final: renderFinal }[state.screen];
+    syncBallot(ballot() ? { open: !!state.ballotOpen, categories: ballot() } : null);
+    const fn = { lobby: renderLobby, ballot: renderBallot, round: renderRound, question: renderQuestion, standings: renderStandings, final: renderFinal }[state.screen];
     fn();
     if (onQ && state.open) clockTimer = setInterval(tickClock, 200);
   }
@@ -242,15 +300,25 @@ function render() {
 }
 
 function tickClock() {
-  const t0 = openedAt(qid());
+  const t0 = openedAt(qid(), state.phase);
   if (!t0) return;
   const left = Math.max(0, roundTime() * 1000 - (Date.now() - t0));
   for (const el of document.querySelectorAll(".clock-fill")) el.style.width = `${(left / (roundTime() * 1000)) * 100}%`;
   for (const el of document.querySelectorAll(".clock-num")) el.textContent = Math.ceil(left / 1000);
-  const st = questionStats(qid());
   const c = document.getElementById("live-count");
-  if (c) c.textContent = `${st.answered} of ${playerCount()} locked in`;
+  if (c) c.textContent = liveLine();
   if (left <= 0 && state.open) closeAnswers();
+}
+
+function liveLine() {
+  const q = question();
+  const t = qType(q);
+  const book = aud.books[qid()] || {};
+  const n = playerCount();
+  if (t === "bluff" && state.phase === "write") return `${Object.values(book).filter((g) => g.bluff).length} of ${n} bluffs in`;
+  if (t === "bluff") return `${Object.values(book).filter((g) => g.text).length} of ${n} picked`;
+  if (t === "list") return `${Object.values(book).reduce((a, g) => a + (g.hits?.length || 0), 0)} titles named by ${Object.keys(book).length} players`;
+  return `${questionStats(qid()).answered} of ${n} locked in`;
 }
 
 function topbar(extra = "") {
@@ -408,7 +476,40 @@ function renderLobby() {
         )
         .join("")}</div>
     </div>
+    ${
+      ballot()
+        ? `<div class="ballot-bar">${
+            state.ballotOpen
+              ? `<span class="live">🗳 Ballot open · ${ballotCount()} of ${playerCount()} voted</span><button class="btn small" id="ballot-toggle">Close ballot</button>`
+              : `<span>🗳 Oscars ballot: ${ballotCount()} voted</span><button class="btn small" id="ballot-toggle">Open ballot (V)</button>`
+          }<button class="btn small primary" id="ballot-results" ${ballotCount() ? "" : "disabled"}>Show results (R)</button><button class="btn small ghost" id="ballot-reset">Clear votes</button></div>`
+        : ""
+    }
     <p class="host-hint">${game.rounds.length} rounds · ${totalQuestions()} questions · press <b>Space</b> to start</p>
+  </main>${lbOverlay()}`;
+  wireTopbar();
+  document.getElementById("ballot-toggle")?.addEventListener("click", toggleBallot);
+  document.getElementById("ballot-results")?.addEventListener("click", showBallotResults);
+  document.getElementById("ballot-reset")?.addEventListener("click", () => confirm("Clear every ballot?") && resetBallot());
+}
+
+function ballotResultsHtml(res, i, { withVotes = true } = {}) {
+  const r = res[i];
+  const max = Math.max(1, ...Object.values(r.counts));
+  const winners = Object.entries(r.counts).filter(([, n]) => n === max && n > 0).map(([n]) => n);
+  return `<div class="round-no">Oscars ballot · ${i + 1} of ${res.length}</div>
+    <h1 class="round-title ballot-title">${esc(r.title)}</h1>
+    <div class="standings ballot-results">${Object.entries(r.counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([n, c]) => `<div class="standing ${winners.includes(n) ? "rank-1" : ""}"><span class="rank">${winners.includes(n) ? "🏆" : ""}</span><span class="s-name">${esc(n)}</span><span class="s-bar"><span style="width:${(c / max) * 100}%"></span></span><span class="s-pts">${withVotes ? `${c} vote${c === 1 ? "" : "s"}` : ""}</span></div>`)
+      .join("")}</div>
+    <p class="ballot-foot">${winners.length > 1 ? "It's a tie!" : winners.length ? `And the award goes to… <b>${esc(winners[0])}</b>` : "No votes"} · ${r.total} ballots</p>`;
+}
+
+function renderBallot() {
+  const res = ballotResults(ballot());
+  app.innerHTML = `${topbar()}<main class="screen standings-screen">${ballotResultsHtml(res, state.b)}
+    <p class="host-hint">${state.b + 1 < res.length ? "Space for the next category" : "Space to start round 1"}</p>
   </main>${lbOverlay()}`;
   wireTopbar();
 }
@@ -429,10 +530,11 @@ function renderRound() {
 
 // --- Question -----------------------------------------------------------------
 
-function questionBody(q, { showAnswer, counts, items, groups }) {
-  const letters = "ABCD";
+function questionBody(q, { showAnswer, counts, items, groups, options, phase, stats, manualScores, teams }) {
+  const letters = "ABCDEFGHIJ";
   const type = qType(q);
   const extras = `
+    ${q.image ? `<img class="qimg" src="${esc(q.image)}" alt="">` : ""}
     ${q.quote ? `<blockquote class="quote">“${esc(q.quote)}”</blockquote>` : ""}
     ${q.top4 ? `<ol class="top4">${q.top4.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
     ${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}`;
@@ -449,6 +551,54 @@ function questionBody(q, { showAnswer, counts, items, groups }) {
       ${showAnswer ? `<div class="text-answer">${esc(q.answer)}</div>` : `<div class="text-blank">Type your answer on your phone</div>`}
       ${showAnswer && groups?.length ? `<div class="guesses">${groups.slice(0, 12).map((g) => `<span class="guess ${g.ok ? "ok" : ""}">${esc(g.text)}<b>×${g.count}</b></span>`).join("")}</div>` : ""}`;
   }
+  if (type === "rare") {
+    return `${extras}
+      ${
+        showAnswer
+          ? `<div class="guesses big">${(groups || [])
+              .map((g) => `<span class="guess ${g.ok ? "ok" : "bad"}">${esc(g.text)}<b>×${g.count}</b>${g.ok ? `<em>+${pts(g.pts)}</em>` : ""}</span>`)
+              .join("")}</div>`
+          : `<div class="text-blank">Type an answer nobody else will think of. ${pts(1000)} points if you're the only one, ${pts(rarePoints(2))} if two of you, ${pts(rarePoints(3))} if three…</div>`
+      }`;
+  }
+  if (type === "list") {
+    const named = {};
+    if (stats?.named) Object.assign(named, stats.named);
+    return `${extras}
+      ${
+        showAnswer
+          ? `<div class="guesses big">${(q.items || [])
+              .map((t) => `<span class="guess ${named[t] ? "ok" : ""}">${esc(t)}${named[t] ? `<b>×${named[t]}</b>` : ""}</span>`)
+              .join("")}</div>`
+          : `<div class="text-blank">Type as many as you can. Every one you get is worth ${pts(Number(q.each) || 100)} points.</div>`
+      }`;
+  }
+  if (type === "bluff") {
+    if (phase === "write" && !showAnswer) return `${extras}<div class="text-blank">Everyone types one film they think is in this Top 4. Fool the room: ${pts(FOOL_POINTS)} points for every player who picks your fake.</div>`;
+    const opts = options || [];
+    return `${extras}
+      <div class="choices bluff-grid">${opts
+        .map((o, i) => {
+          const right = showAnswer && o.real;
+          return `<div class="choice ${right ? "right" : ""} ${showAnswer && !right ? "fake" : ""}">
+            <span class="letter">${letters[i] || i + 1}</span><span class="choice-text">${esc(o.text)}${showAnswer && !o.real && o.byNames?.length ? `<em class="by">bluff by ${esc(o.byNames.join(", "))}</em>` : ""}</span>
+            ${showAnswer ? `<span class="count">${o.picks || 0}</span>` : ""}
+          </div>`;
+        })
+        .join("")}</div>`;
+  }
+  if (type === "manual") {
+    const places = q.places || [2000, 1500, 1000, 500];
+    return `${extras}
+      <div class="manual-places">${places.map((p, i) => `<span class="guess">${i + 1}${["st", "nd", "rd"][i] || "th"} place <b>+${pts(p)}</b></span>`).join("")}</div>
+      ${
+        showAnswer
+          ? `<div class="team-results">${(teams || [])
+              .map((t) => `<div class="team-result"><span class="team-name">${esc(t.team)}</span><b>+${pts(manualScores?.[t.team] || 0)}</b></div>`)
+              .join("")}</div>`
+          : `<div class="text-blank">Played on the big screen. The host enters the results.</div>`
+      }`;
+  }
   return `${extras}
     <div class="choices ${q.choices.length === 2 ? "two" : ""}">${q.choices
       .map((c, i) => {
@@ -461,6 +611,30 @@ function questionBody(q, { showAnswer, counts, items, groups }) {
         </div>`;
       })
       .join("")}</div>`;
+}
+
+// Everything the board (and questionBody) needs about the current question's answers.
+function questionExtras() {
+  const q = question();
+  const t = qType(q);
+  const id = qid();
+  const book = aud.books[id] || {};
+  const out = {};
+  if (t === "bluff") {
+    out.options = bluffOptions(id, q).map((o) => ({
+      text: o.text,
+      real: o.real,
+      byNames: o.by.map((pid) => aud.players[pid]?.name || "?"),
+      picks: Object.values(book).filter((g) => g.text === o.text).length,
+    }));
+  }
+  if (t === "list") {
+    const named = {};
+    for (const g of Object.values(book)) for (const h of g.hits || []) named[h] = (named[h] || 0) + 1;
+    out.stats = { named };
+  }
+  if (t === "manual") out.manualScores = aud.manual[id] || {};
+  return out;
 }
 
 function clockHtml() {
@@ -477,7 +651,12 @@ function revealPanel() {
       ${st.fastest ? `<span>⚡ Fastest: <b>${esc(st.fastest.name)}</b>${st.fastest.team ? ` (${esc(st.fastest.team)})` : ""} in ${st.fastest.secs}s, +${pts(st.fastest.pts)}</span>` : ""}
     </div>
     ${
-      qType(q) === "text" && answerGroups(qid()).length
+      ["list", "bluff", "rare"].includes(qType(q)) && st.top?.length
+        ? `<div class="guesses">${st.top.map((p) => `<span class="guess ok">${esc(p.name)}${p.hits ? ` · ${p.hits} named` : ""}${p.fooled ? ` · fooled ${p.fooled}` : ""}<b>+${pts(p.pts)}</b></span>`).join("")}</div>`
+        : ""
+    }
+    ${
+      ["text", "rare"].includes(qType(q)) && answerGroups(qid()).length
         ? `<div class="review-panel"><b>Only you can see this:</b> tap an answer to flip it between right and wrong. <div class="guesses">${answerGroups(qid())
             .map((g) => `<button class="guess ${g.ok ? "ok" : ""}" data-flip="${esc(g.key)}">${g.ok ? "✓" : "✗"} ${esc(g.text)}<b>×${g.count}</b></button>`)
             .join("")}</div></div>`
@@ -494,9 +673,20 @@ function renderQuestion() {
   const r = round();
   const counts = state.revealed && qType(q) === "choice" ? choiceCounts(qid(), q.choices) : null;
   const items = qType(q) === "order" ? shownOrder(q, qid()) : null;
+  const extras = questionExtras();
+  const manualForm =
+    qType(q) === "manual" && !state.revealed
+      ? `<form class="manual-form" id="manual-form"><b>Enter where each team finished:</b>${aud.teams
+          .map(
+            (t) => `<label>${esc(t)}<select name="${esc(t)}"><option value="">—</option>${(q.places || [2000, 1500, 1000, 500])
+              .map((p, i) => `<option value="${p}" ${aud.manual[qid()]?.[t] === p ? "selected" : ""}>${i + 1}${["st", "nd", "rd"][i] || "th"} (+${pts(p)})</option>`)
+              .join("")}</select></label>`
+          )
+          .join("")}<button class="btn small primary" type="submit">Save</button></form>`
+      : "";
   app.innerHTML = `${topbar(
     state.open
-      ? `<span class="live" id="live-count">0 of ${playerCount()} locked in</span><button class="btn small" id="btn-close">Close answers (X)</button>`
+      ? `<span class="live" id="live-count">${liveLine()}</span><button class="btn small" id="btn-close">Close answers (X)</button>`
       : state.revealed
         ? ""
         : `<span class="live">Time's up</span>`
@@ -504,13 +694,30 @@ function renderQuestion() {
     <div class="q-head"><span>Round ${state.r + 1}: ${esc(r.title)}</span><span>Question ${questionNo()} of ${totalQuestions()}${r.double ? " · <b class='double'>2×</b>" : ""}</span></div>
     ${state.open ? clockHtml() : ""}
     <h1 class="prompt">${esc(q.prompt)}</h1>
-    ${questionBody(q, { showAnswer: state.revealed, counts, items, groups: answerGroups(qid()) })}
+    ${questionBody(q, { showAnswer: state.revealed, counts, items, groups: answerGroups(qid()), phase: state.phase, teams: teamStandings(), ...extras })}
+    ${manualForm}
     ${state.revealed ? revealPanel() : `<div class="host-only">Only you can see this: <b>${esc(answerText(q))}</b>${q.note ? ` <span class="small">· ${esc(q.note)}</span>` : ""}</div>`}
-    <p class="host-hint">${state.open ? "Space to reveal (closes answers)" : state.revealed ? (state.q + 1 < r.questions.length ? "Space for the next question" : "Space for round standings") : "Space to reveal"}</p>
+    <p class="host-hint">${
+      state.open
+        ? qType(q) === "bluff" && state.phase === "write"
+          ? "Space when the bluffs are in (opens the picking)"
+          : "Space to reveal (closes answers)"
+        : state.revealed
+          ? state.q + 1 < r.questions.length
+            ? "Space for the next question"
+            : "Space for round standings"
+          : "Space to reveal"
+    }</p>
   </main>${lbOverlay()}`;
   wireTopbar();
   document.getElementById("btn-close")?.addEventListener("click", closeAnswers);
   for (const b of app.querySelectorAll("[data-flip]")) b.addEventListener("click", () => flipAnswers(b.dataset.flip));
+  document.getElementById("manual-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const scores = {};
+    for (const sel of e.target.querySelectorAll("select")) if (sel.value) scores[sel.name] = Number(sel.value);
+    setManual(qid(), scores);
+  });
   tickClock();
 }
 
@@ -602,22 +809,30 @@ function broadcast() {
           hint: q.hint || null,
           ends: q.ends || null,
           choices: qType(q) === "choice" ? q.choices : null,
+          image: q.image || null,
+          each: q.each || null,
+          places: q.places || null,
           shown: qType(q) === "order" ? shownOrder(q, qid()) : null,
-          items: state.revealed && qType(q) === "order" ? q.items : null,
+          items: state.revealed && ["order", "list"].includes(qType(q)) ? q.items : null,
           meta: state.revealed ? q.meta || null : null,
           answer: state.revealed ? q.answer : null,
           note: state.revealed ? q.note : null,
         }
       : null,
     counts: q && state.revealed && qType(q) === "choice" ? choiceCounts(qid(), q.choices) : null,
-    groups: q && state.revealed && qType(q) === "text" ? answerGroups(qid()) : null,
+    groups: q && state.revealed && ["text", "rare"].includes(qType(q)) ? answerGroups(qid()) : null,
+    extras: q ? questionExtras() : null,
+    live: q && state.open ? liveLine() : "",
+    ballot: state?.screen === "ballot" ? ballotResults(ballot()) : null,
+    ballotOpen: !!state?.ballotOpen,
+    voted: ballotCount(),
     stats: q && state.revealed ? questionStats(qid()) : null,
     teams: game && state ? teamStandings() : [],
     roundPts: game && state ? Object.fromEntries(aud.teams.map((t) => [t, round().questions.reduce((n, _, i) => n + (aud.revealed.includes(qid(state.r, i)) ? teamPointsOn(qid(state.r, i), t).pts : 0), 0)])) : {},
     mvp: standings().slice(0, 10),
     players: Object.values(aud.players).map((p) => ({ name: p.name, team: p.team })),
     aud: { on: aud.on, code: aud.code, status: aud.status, join: aud.on ? joinUrl() : "", short: aud.on ? shortUrl() : "", n: playerCount(), answered: q ? questionStats(qid()).answered : 0 },
-    opened: q ? openedAt(qid()) : null,
+    opened: q ? openedAt(qid(), state.phase) : null,
     muted: isMuted(),
     sound: pendingSound,
   });
@@ -660,9 +875,12 @@ function renderBoard() {
   let html = "";
   if (s.screen === "lobby") {
     html = `<main class="screen lobby"><div class="marquee"><div class="marquee-kicker">${esc(v.game.subtitle || "")}</div><h1 class="marquee-title">${esc(v.game.title)}</h1></div>
+      ${v.ballotOpen ? `<p class="ballot-live">🗳 Oscars ballot is open on your phone · ${v.voted} voted</p>` : ""}
       <div class="lobby-grid">${join}<div class="teams-grid">${v.teams
         .map((t) => `<div class="team-card"><h3>${esc(t.team)}</h3><ul>${v.players.filter((p) => p.team === t.team).map((p) => `<li>${esc(p.name)}</li>`).join("")}</ul></div>`)
         .join("")}</div></div></main>`;
+  } else if (s.screen === "ballot" && v.ballot) {
+    html = `<main class="screen standings-screen">${ballotResultsHtml(v.ballot, s.b)}</main>`;
   } else if (s.screen === "round") {
     html = `<main class="screen roundcard"><div class="round-no">Round ${s.r + 1} of ${v.game.rounds}${v.round.double ? " · <span class='double'>Double points</span>" : ""}</div><h1 class="round-title">${esc(v.round.title)}</h1><p class="round-blurb">${esc(v.round.blurb || "")}</p><p class="round-meta">${v.round.n} questions · ${v.round.time} seconds each</p></main>${corner}`;
   } else if (s.screen === "question") {
@@ -671,13 +889,17 @@ function renderBoard() {
       <div class="q-head"><span>Round ${s.r + 1}: ${esc(v.round.title)}</span><span>Question ${v.questionNo} of ${v.game.total}${v.round.double ? " · <b class='double'>2×</b>" : ""}</span></div>
       ${s.open ? `<div class="clock"><div class="clock-fill"></div><span class="clock-num">${v.round.time}</span></div>` : s.revealed ? "" : `<div class="timesup">Time's up</div>`}
       <h1 class="prompt">${esc(q.prompt)}</h1>
-      ${questionBody(q, { showAnswer: s.revealed, counts: v.counts, items: q.shown, groups: v.groups })}
+      ${questionBody(q, { showAnswer: s.revealed, counts: v.counts, items: q.shown, groups: v.groups, phase: s.phase, teams: v.teams, ...(v.extras || {}) })}
       ${
         s.revealed
           ? `<div class="reveal">${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}<div class="reveal-stats"><span>${v.stats.right} of ${v.stats.answered} got it${v.stats.partial ? `, ${v.stats.partial} partly` : ""}</span>${
               v.stats.fastest ? `<span>⚡ Fastest: <b>${esc(v.stats.fastest.name)}</b>${v.stats.fastest.team ? ` (${esc(v.stats.fastest.team)})` : ""} in ${v.stats.fastest.secs}s, +${pts(v.stats.fastest.pts)}</span>` : ""
-            }</div><div class="team-results">${v.stats.teams.map((t) => `<div class="team-result"><span class="team-name">${esc(t.team)}</span><span class="team-right">${t.right}/${t.size}</span><b>+${pts(t.pts)}</b></div>`).join("")}</div></div>`
-          : `<div class="live-big">${v.aud.answered} of ${v.aud.n} locked in</div>`
+            }</div>${
+              ["list", "bluff", "rare"].includes(q.type) && v.stats.top?.length
+                ? `<div class="guesses">${v.stats.top.map((p) => `<span class="guess ok">${esc(p.name)}${p.hits ? ` · ${p.hits} named` : ""}${p.fooled ? ` · fooled ${p.fooled}` : ""}<b>+${pts(p.pts)}</b></span>`).join("")}</div>`
+                : ""
+            }<div class="team-results">${v.stats.teams.map((t) => `<div class="team-result"><span class="team-name">${esc(t.team)}</span><span class="team-right">${t.right}/${t.size}</span><b>+${pts(t.pts)}</b></div>`).join("")}</div></div>`
+          : `<div class="live-big">${esc(v.live || "")}</div>`
       }
     </main>${corner}`;
   } else if (s.screen === "standings") {
@@ -770,6 +992,8 @@ if (!IS_BOARD) {
       toggleMute();
       render();
     } else if (e.key === "b" || e.key === "B") openBoard();
+    else if (e.key === "v" || e.key === "V") toggleBallot();
+    else if (e.key === "r" || e.key === "R") showBallotResults();
   });
 
   setOnChange(() => {
@@ -780,6 +1004,7 @@ if (!IS_BOARD) {
       broadcast();
       return;
     }
+    if (state.screen === "question" && qType(question()) === "manual" && !state.revealed) return broadcast();
     render();
   });
 

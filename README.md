@@ -1,6 +1,6 @@
 # Letterboxd Movie Club Awards: Trivia Night
 
-A team trivia game for the end-of-year gala, built from the club's own Letterboxd data: who rated what, who wrote which review, whose Top 4 is whose. Everyone plays on their phone with a room code, and the faster a team locks in a right answer, the more it's worth.
+A team trivia game for the end-of-year gala: a mix of general movie trivia (built from Letterboxd's most popular films) and the club's own year, plus party rounds like Fake Top 4, Nobody Else and a Cine2Nerdle tournament, and an Oscars-style ballot before the trivia starts. Everyone plays on their phone with a room code, and the faster a team locks in a right answer, the more it's worth.
 
 The site republishes itself on GitHub Pages whenever you change a file on the `main` branch, usually within a minute.
 
@@ -11,10 +11,18 @@ The site republishes itself on GitHub Pages whenever you change a file on the `m
 3. Everyone scans the QR code (or goes to the site address with `/play` on the end), types the room code and their name, and picks a team. The lobby on the TV fills up as they join.
 4. Pick the game. **Space** moves everything along: round card → question (clock running) → reveal → next question → round standings → next round → final results.
 
+### The Oscars ballot (before the trivia)
+
+While everyone is still eating, press **V** in the lobby (or the **Open ballot** button) and the ballot appears on every phone: one pick per category, one ballot per phone (sending it again replaces it). The TV shows how many have voted. When you're ready, press **R** (**Show results**) and the winners come up on the TV one category at a time, **Space** for the next one; after the last category, Space starts round 1. The categories and nominees live under `ballot` in `games/awards.json`, so change them to whatever you want to hand out awards for.
+
 ### Scoring
 
 - A right answer is worth **1,000 points** if it's locked in right away, dropping to **100** as the clock runs out (30 seconds by default). Wrong answers and no answer are worth 0.
 - Ordering questions give partial credit: each item in the right slot earns a quarter (or a third, or a fifth) of the points.
+- **Fake Top 4** (bluff): everyone first writes a film that could be in the member's Top 4. Then the real four and everyone's fakes are shuffled together and everyone picks one. A real pick earns speed points, and every player who falls for your fake earns you **500**. You can't pick your own fake. Writing a film that really is in the Top 4 just means it isn't shown as a fake.
+- **Roll Credits** (name as many as you can): every title you type is sent straight away and checked against the list; each new one is worth **100**, however fast. The phone shows what has counted.
+- **Nobody Else** (rare answer): a right answer is worth 1,000 divided by the number of players who gave the same answer (1,000 alone, 500 if two of you, 330 for three), minimum 100. Wrong answers are 0.
+- **Cine2Nerdle Showdown**: played on the TV, one player per team, single elimination. The host enters where each team finished and reveals; the places are worth 2,000 / 1,500 / 1,000 / 500.
 - A **team's** score on a question is the **average** of its players' points, so a team of three can beat a team of six.
 - A round marked **double** counts twice. Everyone also has an individual score for the MVP race.
 - Answers close when the clock runs out, when you press **X**, or when you reveal.
@@ -24,6 +32,7 @@ The site republishes itself on GitHub Pages whenever you change a file on the `m
 - **Space / Enter:** next step
 - **Backspace:** back a step
 - **X:** close answers early
+- **V:** open or close the ballot (lobby) · **R:** show the ballot results (lobby)
 - **0:** leaderboard (on the board too)
 - **M:** mute · **B:** open the board · **⚙︎:** back to setup (the game is saved, and **Resume** picks it up)
 
@@ -33,7 +42,7 @@ Messages go through free public relays that anyone could listen in on, so the an
 
 ## The questions
 
-`games/awards.json` holds the 8 rounds. Edit it on github.com with the pencil icon and commit; the site updates on its own. There are three kinds of question. Multiple choice:
+`games/awards.json` holds the rounds. Edit it on github.com with the pencil icon and commit; the site updates on its own. There are seven kinds of question. Multiple choice:
 
 ```json
 {
@@ -62,6 +71,17 @@ Ordering, where players tap the items in order. Each item in the right slot earn
 }
 ```
 
+The party rounds:
+
+```json
+{ "type": "bluff", "prompt": "tracie220's Letterboxd Top 4…", "items": ["I, Robot", "Now You See Me 2", "Tangled", "Inception"] }
+{ "type": "list", "prompt": "Name as many 2026 club picks as you can.", "items": ["Avatar", "…"], "aliases": { "Now You See Me: Now You Don't": ["NYSM3"] }, "each": 100 }
+{ "type": "rare", "prompt": "Name a Pixar movie.", "items": ["Toy Story", "…"] }
+{ "type": "manual", "prompt": "Cine2Nerdle tournament.", "places": [2000, 1500, 1000, 500] }
+```
+
+Any question can carry an `"image": "media/whatever.jpg"` (put the file in `media/`); it shows on the host screen and the TV, and the phones are told to look up. Two picture rounds, **The Invisibles** and **True Colors**, are already in the file with `"skip": true` and `TODO` answers: drop your images into `media/`, fill in the answers, remove the `skip`, and they're in the game.
+
 | Field | What it does |
 | --- | --- |
 | `prompt` | The question |
@@ -72,8 +92,12 @@ Ordering, where players tap the items in order. Each item in the right slot earn
 | `hint` | A line under the question |
 | `quote` | A review shown in a quote box |
 | `top4` | Four film titles shown as posters |
+| `items`, `aliases` | Bluff / list / rare: the accepted answers, and other spellings for each |
+| `each` | List: points per correct title (default 100) |
+| `places` | Manual: points for 1st, 2nd, 3rd… |
+| `image` | A picture shown with the question, from `media/` |
 
-A round has a `title`, a `blurb`, its `questions`, and optionally `time` (seconds per question) and `double: true`.
+A round has a `title`, a `blurb`, its `questions`, and optionally `time` (seconds per question), `double: true`, and `skip: true` to leave it out for now.
 
 To add another game, copy `awards.json`, add it to `games/index.json`, and it shows up on the start screen.
 
@@ -93,4 +117,4 @@ Then open http://localhost:8000.
 
 ## Where the data came from
 
-Ratings, reviews and Top 4s were read from the members' public Letterboxd profiles on November 25, 2026, for the 40 films on the club's 2026 list. Members are the accounts tracie220 follows (minus four non-members), plus tracie220. Averages use every member's rating of a film, whenever it was logged. Member awards only consider people with at least 10 club ratings.
+Member ratings and Top 4s were read from the members' public Letterboxd profiles on November 25, 2026, for the 40 films on the club's 2026 list. Members are the accounts tracie220 follows (minus four non-members), plus tracie220. Club averages use every member's rating of a film, whenever it was logged, and member awards only consider people with at least 10 club ratings. Letterboxd average ratings, cast lists and the 5★ / ½★ reviews were read from the public film pages on November 30, 2026.
