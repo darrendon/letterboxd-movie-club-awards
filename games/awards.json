@@ -113,7 +113,7 @@
           "answer": "Somewhere in Time"
         },
         {
-          "prompt": "Which pick split the club the most, with ratings running from ½★ all the way to 5★?",
+          "prompt": "MOST DIVISIVE: which pick has the widest spread of member ratings, from ½★ all the way up to 5★?",
           "choices": [
             "The Shape of Water",
             "Donnie Darko",
