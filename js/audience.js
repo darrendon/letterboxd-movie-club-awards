@@ -11,7 +11,8 @@ import { Relay, connectAny, brokerFor, makeCode, TOPIC_ROOT } from "./relay.js?v
 const STORE_KEY = "mcawards.audience.v1";
 export const MAX_POINTS = 1000;
 export const MIN_POINTS = 100;
-export const DEFAULT_TIME = 30; // seconds a right answer takes to drop from MAX to MIN; answers close then
+export const DEFAULT_TIME = 90; // seconds before answers close
+export const SPEED_SCORING = false; // true: right answers drop from MAX to MIN over the clock; false: a right answer is always MAX
 const ACTIVE_MS = 70000; // a phone counts as here if it checked in this recently
 
 export const DEFAULT_TEAMS = []; // empty = everyone plays for themselves
@@ -111,8 +112,12 @@ export function shortUrl() {
 }
 
 // Points for a right answer that came in this long after the question appeared.
+export const GRACE_MS = 5000; // full points for the first few seconds, so reading the question isn't a race
+
 export function speedPoints(ms, seconds = DEFAULT_TIME) {
-  const share = Math.min(1, Math.max(0, ms) / (seconds * 1000));
+  if (!SPEED_SCORING) return MAX_POINTS;
+  const span = Math.max(1000, seconds * 1000 - GRACE_MS);
+  const share = Math.min(1, Math.max(0, ms - GRACE_MS) / span);
   return Math.max(MIN_POINTS, Math.round((MAX_POINTS - (MAX_POINTS - MIN_POINTS) * share) / 10) * 10);
 }
 
@@ -567,11 +572,19 @@ export function setDoubleLookup(fn) {
   doubleFor = fn;
 }
 
+let practiceFor = () => false;
+// ...and which questions are practice (shown and scored on the phone, but never counted).
+export function setPracticeLookup(fn) {
+  practiceFor = fn;
+}
+export const isPractice = (qid) => practiceFor(qid);
+const counted = () => aud.revealed.filter((qid) => !practiceFor(qid));
+
 // Individual totals.
 export function scores() {
   const total = {};
   for (const id of Object.keys(aud.players)) total[id] = 0;
-  for (const qid of aud.revealed) {
+  for (const qid of counted()) {
     const d = doubleFor(qid);
     for (const [id, g] of Object.entries(aud.books[qid] || {})) total[id] = (total[id] || 0) + pointsFor(g, d, qid);
   }
@@ -603,7 +616,7 @@ export function teamStandings() {
   const rows = teamNames().map((team) => {
     let pts = 0;
     let right = 0;
-    for (const qid of aud.revealed) {
+    for (const qid of counted()) {
       const r = teamPointsOn(qid, team);
       pts += r.pts;
       right += r.right;
@@ -674,6 +687,14 @@ export function choiceCounts(qid, choices) {
 
 export const currentQid = () => current?.qid || null;
 export const isRevealed = (qid) => aud.revealed.includes(qid);
+
+// Host pressed undo: the question goes back to being live.
+export function unreveal(qid) {
+  aud.revealed = aud.revealed.filter((x) => x !== qid);
+  save();
+  lastSent = "";
+  publishSoon();
+}
 export const openedAt = (qid, phase) => aud.opened[phase === "pick" ? qid + ":pick" : qid] || null;
 
 // ---------------------------------------------------------------------------
@@ -784,6 +805,7 @@ function publishNow() {
           time: c.time,
           left: c.open ? Math.max(0, c.time * 1000 - (Date.now() - (aud.opened[openKey] || Date.now()))) : 0,
           round: c.round || "",
+          practice: practiceFor(c.qid),
           text: q.prompt,
           type,
           phase: c.phase || null,

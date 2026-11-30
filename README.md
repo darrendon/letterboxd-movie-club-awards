@@ -1,6 +1,6 @@
 # Letterboxd Movie Club Awards: Trivia Night
 
-A team trivia game for the end-of-year gala: a mix of general movie trivia (built from Letterboxd's most popular films) and the club's own year, plus party rounds like Fake Top 4, Nobody Else and a Cine2Nerdle tournament, and an Oscars-style ballot before the trivia starts. Everyone plays on their phone with a room code, and the faster a team locks in a right answer, the more it's worth.
+A team trivia game for the end-of-year gala: a mix of general movie trivia (built from Letterboxd's most popular films) and the club's own year, plus party rounds like Fake Top 4, Nobody Else and a Cine2Nerdle tournament, and an Oscars-style ballot before the trivia starts. Everyone plays on their phone with a room code; there's a generous clock on each question, but no bonus for speed.
 
 The site republishes itself on GitHub Pages whenever you change a file on the `main` branch, usually within a minute.
 
@@ -17,9 +17,9 @@ While everyone is still eating, press **V** in the lobby (or the **Open ballot**
 
 ### Scoring
 
-- A right answer is worth **1,000 points** if it's locked in right away, dropping to **100** as the clock runs out (30 seconds by default). Wrong answers and no answer are worth 0.
+- A right answer is worth **1,000 points** whenever it's locked in before the clock runs out (90 seconds by default). Wrong answers and no answer are worth 0. (Speed scoring, 1,000 falling to 100 over the clock, still exists behind `SPEED_SCORING` in `js/audience.js` if you ever want it back.)
 - Ordering questions give partial credit: each item in the right slot earns a quarter (or a third, or a fifth) of the points.
-- **Fake Top 4** (bluff): everyone first writes a film that could be in the member's Top 4. Then the real four and everyone's fakes are shuffled together and everyone picks four. Each real pick earns a quarter of your speed points, and every player who picks your fake earns you **250**. You can't pick your own fake, and if your bluff is really in the Top 4 the phone tells you so and asks for another.
+- **Fake Top 4** (bluff): everyone first writes a film that could be in the member's Top 4. Then the real four and everyone's fakes are shuffled together and everyone picks four. Each real pick earns a quarter of the question's points, and every player who picks your fake earns you **250**. You can't pick your own fake, and if your bluff is really in the Top 4 the phone tells you so and asks for another.
 - **Roll Credits** (name as many as you can): every title you type is sent straight away and checked against the list; each new one is worth **100**, however fast. The phone shows what has counted.
 - **Nobody Else** (rare answer): a right answer is worth 1,000 divided by the number of players who gave the same answer (1,000 alone, 500 if two of you, 330 for three), minimum 100. Wrong answers are 0.
 - A `manual` question (for a tournament played on the TV) lets the host enter where each team finished; it needs teams to be set up.
@@ -27,13 +27,16 @@ While everyone is still eating, press **V** in the lobby (or the **Open ballot**
 - A round marked **double** counts twice.
 - Some questions offer **hints** on the phone (director, lead, year). Players pick whichever hints they want, in any order; each hint opened lowers the most that player can earn on the question by 100.
 - A round (or question) with `"manualStart": true` shows the question but holds the clock until the host presses **Space**, so the host can read the reviews aloud first.
-- Answers close when the clock runs out, when you press **X**, or when you reveal.
+- Answers close when the clock runs out, when you press **X**, or when you reveal. If you press Space to reveal while people are still answering and there's time left, the host screen asks for a second press. **U** undoes a reveal and reopens the question with its clock still running.
+- With speed scoring on, points start falling only after a 5-second grace period.
+- A round with `"practice": true` (the warm-up) runs like any other but its points never count, and it skips the standings.
+- The TV shows the top 10 in the standings; everyone sees the full list on their phone, plus where they stand after every reveal.
 
 ### Host shortcuts
 
 - **Space / Enter:** next step
 - **Backspace:** back a step
-- **X:** close answers early
+- **X:** close answers early · **U:** undo a reveal
 - **V:** open or close the ballot (lobby) · **R:** show the ballot results (lobby)
 - **0:** leaderboard (on the board too)
 - **M:** mute · **B:** open the board · **⚙︎:** back to setup (the game is saved, and **Resume** picks it up)
@@ -99,6 +102,7 @@ Any question can carry an `"image": "media/whatever.jpg"` (put the file in `medi
 | `rank` | The film's place in the Letterboxd Top 500, shown under the question |
 | `hints` | Hints players can open on their phone: `[{ "label": "Director", "text": "Bong Joon-ho" }, …]` |
 | `manualStart` | `true` holds the clock until the host presses Space (also allowed on a round) |
+| `practice` | On a round: `true` makes it a warm-up whose points don't count |
 | `top4` | Four film titles shown as posters |
 | `items`, `aliases` | Bluff / list / rare: the accepted answers, and other spellings for each |
 | `each` | List: points per correct title (default 100) |

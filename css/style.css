@@ -1373,3 +1373,17 @@ select {
   background: rgba(232, 192, 96, 0.12);
   border-radius: 8px;
 }
+
+/* Standings cap and the phone's rank line */
+.standings-more {
+  text-align: center;
+  color: var(--muted, #9ab);
+  margin: 0.8rem 0 0;
+}
+.pp-rank {
+  margin: 0.6rem 0 0;
+  font-size: 1.05rem;
+}
+.pp-rank b {
+  color: var(--gold, #e8c060);
+}

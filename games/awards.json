@@ -88,9 +88,27 @@
   },
   "rounds": [
     {
+      "title": "Warm-up",
+      "practice": true,
+      "blurb": "A practice question so everyone can try their phone. No points for this one.",
+      "time": 45,
+      "questions": [
+        {
+          "prompt": "Which of these did we NOT watch this year?",
+          "choices": [
+            "Train to Busan",
+            "Everything Everywhere All at Once",
+            "Ford v Ferrari",
+            "Cool Hand Luke"
+          ],
+          "answer": "Everything Everywhere All at Once"
+        }
+      ]
+    },
+    {
       "title": "Club Classics",
-      "blurb": "Warm-up: the movie club year, by the numbers. Averages use every member's Letterboxd rating of the pick.",
-      "time": 40,
+      "blurb": "The movie club year, by the numbers. Averages use every member's Letterboxd rating of the pick.",
+      "time": 90,
       "questions": [
         {
           "prompt": "Which club pick earned the HIGHEST average rating from members?",
@@ -155,7 +173,7 @@
     {
       "title": "Star Power",
       "blurb": "Three films walk into a bar. Type the actor they have in common. Last names are fine.",
-      "time": 40,
+      "time": 90,
       "questions": [
         {
           "type": "text",
@@ -217,7 +235,7 @@
     {
       "title": "By the Numbers",
       "blurb": "Put these films in order by their Letterboxd average rating, highest first. Partial credit for every film in the right slot.",
-      "time": 45,
+      "time": 120,
       "questions": [
         {
           "type": "order",
@@ -324,7 +342,7 @@
     {
       "title": "Five Stars or Half a Star",
       "blurb": "Two real Letterboxd reviews of the same film: one gave it five stars, one gave it half a star. Name the film. Hints on your phone cost you points.",
-      "time": 40,
+      "time": 90,
       "manualStart": true,
       "questions": [
         {
@@ -543,7 +561,7 @@
     {
       "title": "Fake Top 4",
       "blurb": "A member's Letterboxd Top 4. First everyone writes one film that could be in it. Then the real four and everyone's fakes get shuffled together, and you pick the four you think are real. 250 points for every player who falls for your fake.",
-      "time": 45,
+      "time": 120,
       "questions": [
         {
           "type": "bluff",
@@ -635,7 +653,7 @@
     {
       "title": "Club Rewind",
       "blurb": "This year's picks, ranked by the club itself. Order them highest member average first.",
-      "time": 45,
+      "time": 120,
       "questions": [
         {
           "type": "order",
@@ -681,26 +699,6 @@
           "type": "order",
           "prompt": "Club picks: order these by the club's average rating, highest first.",
           "items": [
-            "The Matrix",
-            "Isle of Dogs",
-            "GoodFellas",
-            "Donnie Darko"
-          ],
-          "ends": [
-            "Highest rated",
-            "Lowest rated"
-          ],
-          "meta": {
-            "The Matrix": "4.44★",
-            "Isle of Dogs": "4.00★",
-            "GoodFellas": "3.16★",
-            "Donnie Darko": "2.88★"
-          }
-        },
-        {
-          "type": "order",
-          "prompt": "Club picks: order these by the club's average rating, highest first.",
-          "items": [
             "Baby Driver",
             "Rush Hour",
             "Train to Busan",
@@ -716,33 +714,13 @@
             "Train to Busan": "3.75★",
             "Level 16": "3.58★"
           }
-        },
-        {
-          "type": "order",
-          "prompt": "Club picks: order these by the club's average rating, highest first.",
-          "items": [
-            "The Fifth Element",
-            "Midnight in Paris",
-            "The Shape of Water",
-            "The Vow"
-          ],
-          "ends": [
-            "Highest rated",
-            "Lowest rated"
-          ],
-          "meta": {
-            "The Fifth Element": "3.23★",
-            "Midnight in Paris": "2.81★",
-            "The Shape of Water": "2.78★",
-            "The Vow": "2.64★"
-          }
         }
       ]
     },
     {
       "title": "Nobody Else",
       "blurb": "Give a right answer that nobody else in the room gives. 1,000 points if you're the only one, 500 if two of you match, 330 for three, and so on. A wrong answer is 0.",
-      "time": 30,
+      "time": 60,
       "questions": [
         {
           "type": "rare",
@@ -1360,7 +1338,7 @@
     {
       "title": "The Invisibles",
       "blurb": "A famous shot with the people photoshopped out. Type the movie. Hints on your phone cost you points.",
-      "time": 40,
+      "time": 60,
       "questions": [
         {
           "type": "text",
@@ -1491,7 +1469,7 @@
     {
       "title": "True Colors",
       "blurb": "A whole movie squeezed into one strip of color, start to finish. Which film is it?",
-      "time": 35,
+      "time": 60,
       "questions": [
         {
           "prompt": "Which movie is this?",
@@ -1554,7 +1532,7 @@
       "title": "Whose Ratings?",
       "blurb": "Last round, double points. Three club picks and how one member rated them. Whose Letterboxd is it?",
       "double": true,
-      "time": 40,
+      "time": 90,
       "questions": [
         {
           "prompt": "A Dog's Purpose ½★ · The Matrix 5★ · Hoodwinked! 5★",

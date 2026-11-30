@@ -20,6 +20,8 @@ import {
   isSolo,
   SUGGESTED_TEAMS,
   setDoubleLookup,
+  setPracticeLookup,
+  unreveal,
   syncQuestion,
   syncScreen,
   joinUrl,
@@ -105,13 +107,26 @@ const qid = (r = state.r, q = state.q) => `r${r}q${q}`;
 const round = () => game.rounds[state.r];
 const question = () => round().questions[state.q];
 const roundTime = (r = round()) => Number(r.time) || Number(game.time) || DEFAULT_TIME;
-const totalQuestions = () => game.rounds.reduce((n, r) => n + r.questions.length, 0);
-const questionNo = () => game.rounds.slice(0, state.r).reduce((n, r) => n + r.questions.length, 0) + state.q + 1;
+const totalQuestions = () => game.rounds.reduce((n, r) => n + (r.practice ? 0 : r.questions.length), 0);
+const questionNo = () => game.rounds.slice(0, state.r).reduce((n, r) => n + (r.practice ? 0 : r.questions.length), 0) + state.q + 1;
+// Practice rounds (the warm-up) don't count and aren't numbered.
+const realRounds = () => game.rounds.filter((r) => !r.practice).length;
+const roundNoOf = (i) => game.rounds.slice(0, i + 1).filter((r) => !r.practice).length;
+const roundShort = (i = state.r) => (game.rounds[i].practice ? "Warm-up" : `Round ${roundNoOf(i)}`);
+const roundLabel = (i = state.r) => (game.rounds[i].practice ? "Warm-up · practice, no points" : `Round ${roundNoOf(i)} of ${realRounds()}`);
+const roundHead = (i = state.r) => (game.rounds[i].practice ? esc(game.rounds[i].title) : `${roundShort(i)}: ${esc(game.rounds[i].title)}`);
+const questionLabel = () => (round().practice ? "Practice question" : `Question ${questionNo()} of ${totalQuestions()}`);
 
 setQuestionLookup((id) => {
   if (!game || !id) return null;
   const m = /^r(\d+)q(\d+)$/.exec(id);
   return m ? game.rounds[+m[1]]?.questions[+m[2]] || null : null;
+});
+
+setPracticeLookup((id) => {
+  if (!game || !id) return false;
+  const m = /^r(\d+)q(\d+)$/.exec(id);
+  return !!(m && game.rounds[+m[1]]?.practice);
 });
 
 setDoubleLookup((id) => {
@@ -187,12 +202,27 @@ function advance() {
         state.timeUp = false;
         playSoundEverywhere("question");
       } else if (!state.revealed) {
+        // Safety net: with people still answering and time on the clock, ask for a second press.
+        const pending = state.open && !state.timeUp ? Math.max(0, activeCount() - questionStats(qid()).answered) : 0;
+        if (pending > 0 && !(state.armed && Date.now() - state.armed < 6000)) {
+          state.armed = Date.now();
+          save();
+          render();
+          return;
+        }
+        state.armed = null;
         state.open = false;
         state.revealed = true;
         playSoundEverywhere("reveal");
       } else if (state.q + 1 < round().questions.length) {
         state.q += 1;
         openQuestion();
+      } else if (round().practice && state.r + 1 < game.rounds.length) {
+        // The warm-up has no standings: straight on to round 1.
+        state.r += 1;
+        state.q = 0;
+        state.screen = "round";
+        playSoundEverywhere("round");
       } else {
         state.screen = "standings";
         playSoundEverywhere("standings");
@@ -221,6 +251,7 @@ function openQuestion() {
   const t = qType(q);
   state.revealed = false;
   state.timeUp = false;
+  state.armed = null;
   state.phase = t === "bluff" ? "write" : null;
   state.open = t !== "manual"; // the tournament is scored by hand, nothing to open
   // Read-aloud questions: show everything, but the clock waits for the host.
@@ -265,13 +296,32 @@ function back() {
     state.open = false;
   } else if (state.screen === "round" && state.r > 0) {
     state.r -= 1;
-    state.screen = "standings";
+    if (round().practice) {
+      state.screen = "question";
+      state.q = round().questions.length - 1;
+      state.revealed = true;
+      state.open = false;
+    } else state.screen = "standings";
   } else if (state.screen === "ballot") {
     if (state.b > 0) state.b -= 1;
     else state.screen = "lobby";
   } else if (state.screen === "final") {
     state.screen = "standings";
   }
+  save();
+  render();
+}
+
+// U: un-reveal the current question (pressed Space too soon). The clock carries on from when it opened.
+function undoReveal() {
+  if (!state) return;
+  if (state.screen === "standings") back();
+  if (state.screen !== "question" || !state.revealed) return;
+  unreveal(qid());
+  state.revealed = false;
+  state.open = true;
+  state.timeUp = false;
+  state.armed = null;
   save();
   render();
 }
@@ -305,7 +355,7 @@ function render() {
         ? { qid: qid(), open: state.open, revealed: state.revealed, q: question(), time: roundTime(), double: !!round().double, round: round().title, phase: state.phase }
         : null
     );
-    syncScreen({ screen: state.screen, roundTitle: round()?.title || "", roundNo: state.r + 1, roundCount: game.rounds.length, title: game.title });
+    syncScreen({ screen: state.screen, roundTitle: round()?.title || "", roundNo: state.r + 1, roundCount: game.rounds.length, roundLabel: round() ? roundShort() : "", title: game.title });
     syncBallot(ballot() ? { open: !!state.ballotOpen, categories: ballot() } : null);
     const fn = { lobby: renderLobby, ballot: renderBallot, round: renderRound, question: renderQuestion, standings: renderStandings, final: renderFinal }[state.screen];
     fn();
@@ -537,7 +587,7 @@ function renderBallot() {
 function renderRound() {
   const r = round();
   app.innerHTML = `${topbar()}<main class="screen roundcard">
-    <div class="round-no">Round ${state.r + 1} of ${game.rounds.length}${r.double ? " · <span class='double'>Double points</span>" : ""}</div>
+    <div class="round-no">${roundLabel()}${r.double ? " · <span class='double'>Double points</span>" : ""}</div>
     <h1 class="round-title">${esc(r.title)}</h1>
     <p class="round-blurb">${esc(r.blurb || "")}</p>
     <p class="round-meta">${r.questions.length} questions · ${roundTime(r)} seconds each</p>
@@ -726,7 +776,7 @@ function renderQuestion() {
         ? ""
         : `<span class="live">Time's up</span>`
   )}<main class="screen qscreen ${state.revealed ? "revealed" : ""}">
-    <div class="q-head"><span>Round ${state.r + 1}: ${esc(r.title)}</span><span>Question ${questionNo()} of ${totalQuestions()}${r.double ? " · <b class='double'>2×</b>" : ""}</span></div>
+    <div class="q-head"><span>${roundHead()}</span><span>${questionLabel()}${r.double ? " · <b class='double'>2×</b>" : ""}</span></div>
     ${state.open ? clockHtml() : ""}
     <h1 class="prompt">${esc(q.prompt)}</h1>
     ${questionBody(q, { showAnswer: state.revealed, counts, items, groups: answerGroups(qid()), phase: state.phase, teams: teamStandings(), ...extras })}
@@ -738,7 +788,9 @@ function renderQuestion() {
         : state.open
         ? qType(q) === "bluff" && state.phase === "write"
           ? "Space when the bluffs are in (opens the picking)"
-          : "Space to reveal (closes answers)"
+          : state.armed && Date.now() - state.armed < 6000
+            ? `⚠ ${Math.max(0, activeCount() - questionStats(qid()).answered)} still answering · Space again to reveal anyway`
+            : "Space to reveal (closes answers)"
         : state.revealed
           ? state.q + 1 < r.questions.length
             ? "Space for the next question"
@@ -766,6 +818,7 @@ function standingsHtml(title, { showRound = true } = {}) {
   const roundQids = round().questions.map((_, i) => qid(state.r, i));
   return `<h1 class="standings-title">${esc(title)}</h1>
     <div class="standings">${rows
+      .slice(0, STANDINGS_SHOWN)
       .map((t) => {
         const thisRound = showRound ? roundQids.reduce((n, id) => n + (aud.revealed.includes(id) ? teamPointsOn(id, t.team).pts : 0), 0) : null;
         return `<div class="standing rank-${t.rank}">
@@ -775,8 +828,11 @@ function standingsHtml(title, { showRound = true } = {}) {
           <span class="s-pts">${pts(t.pts)}${thisRound != null ? `<em>+${pts(thisRound)} this round</em>` : ""}</span>
         </div>`;
       })
-      .join("")}</div>`;
+      .join("")}</div>${moreLine(rows.length)}`;
 }
+
+const STANDINGS_SHOWN = 10;
+const moreLine = (n) => (n > STANDINGS_SHOWN ? `<p class="standings-more">…and ${n - STANDINGS_SHOWN} more · the full list is on your phone</p>` : "");
 
 function mvpHtml(n = 5) {
   if (isSolo()) return ""; // the standings already are the players
@@ -790,7 +846,7 @@ function mvpHtml(n = 5) {
 function renderStandings() {
   const last = state.r + 1 >= game.rounds.length;
   app.innerHTML = `${topbar()}<main class="screen standings-screen">
-    <div class="round-no">After round ${state.r + 1}: ${esc(round().title)}</div>
+    <div class="round-no">After ${roundShort().toLowerCase()}: ${esc(round().title)}</div>
     ${standingsHtml("Standings")}
     ${mvpHtml()}
     <p class="host-hint">${last ? "Space for the final results" : "Space for the next round"}</p>
@@ -836,7 +892,7 @@ function broadcast() {
     t: "view",
     game: game ? { title: game.title, subtitle: game.subtitle, rounds: game.rounds.length, total: totalQuestions() } : null,
     state,
-    round: game && state ? { title: round().title, blurb: round().blurb, n: round().questions.length, time: roundTime(), double: !!round().double } : null,
+    round: game && state ? { title: round().title, blurb: round().blurb, n: round().questions.length, time: roundTime(), double: !!round().double, label: roundLabel(), short: roundShort(), head: roundHead(), qlabel: questionLabel() } : null,
     questionNo: game && state?.screen === "question" ? questionNo() : null,
     q: q
       ? {
@@ -903,10 +959,11 @@ function renderBoard() {
   const standingsB = (title, showRound) => {
     const max = Math.max(1, ...v.teams.map((t) => t.pts));
     return `<h1 class="standings-title">${esc(title)}</h1><div class="standings">${v.teams
+      .slice(0, STANDINGS_SHOWN)
       .map(
         (t) => `<div class="standing rank-${t.rank}"><span class="rank">${t.rank}</span><span class="s-name">${esc(t.team)}${v.solo ? "" : `<em>${t.size} player${t.size === 1 ? "" : "s"}</em>`}</span><span class="s-bar"><span style="width:${(t.pts / max) * 100}%"></span></span><span class="s-pts">${pts(t.pts)}${showRound ? `<em>+${pts(v.roundPts[t.team] || 0)} this round</em>` : ""}</span></div>`
       )
-      .join("")}</div>`;
+      .join("")}</div>${moreLine(v.teams.length)}`;
   };
   const mvpB = (n) =>
     v.mvp.length && !v.solo
@@ -923,11 +980,11 @@ function renderBoard() {
   } else if (s.screen === "ballot" && v.ballot) {
     html = `<main class="screen standings-screen">${ballotResultsHtml(v.ballot, s.b)}</main>`;
   } else if (s.screen === "round") {
-    html = `<main class="screen roundcard"><div class="round-no">Round ${s.r + 1} of ${v.game.rounds}${v.round.double ? " · <span class='double'>Double points</span>" : ""}</div><h1 class="round-title">${esc(v.round.title)}</h1><p class="round-blurb">${esc(v.round.blurb || "")}</p><p class="round-meta">${v.round.n} questions · ${v.round.time} seconds each</p></main>${corner}`;
+    html = `<main class="screen roundcard"><div class="round-no">${esc(v.round.label)}${v.round.double ? " · <span class='double'>Double points</span>" : ""}</div><h1 class="round-title">${esc(v.round.title)}</h1><p class="round-blurb">${esc(v.round.blurb || "")}</p><p class="round-meta">${v.round.n} questions · ${v.round.time} seconds each</p></main>${corner}`;
   } else if (s.screen === "question") {
     const q = v.q;
     html = `<main class="screen qscreen ${s.revealed ? "revealed" : ""}">
-      <div class="q-head"><span>Round ${s.r + 1}: ${esc(v.round.title)}</span><span>Question ${v.questionNo} of ${v.game.total}${v.round.double ? " · <b class='double'>2×</b>" : ""}</span></div>
+      <div class="q-head"><span>${v.round.head}</span><span>${esc(v.round.qlabel)}${v.round.double ? " · <b class='double'>2×</b>" : ""}</span></div>
       ${s.open ? `<div class="clock"><div class="clock-fill"></div><span class="clock-num">${v.round.time}</span></div>` : s.revealed || s.phase === "read" ? "" : `<div class="timesup">Time's up</div>`}
       <h1 class="prompt">${esc(q.prompt)}</h1>
       ${questionBody(q, { showAnswer: s.revealed, counts: v.counts, items: q.shown, groups: v.groups, phase: s.phase, teams: v.teams, ...(v.extras || {}) })}
@@ -944,7 +1001,7 @@ function renderBoard() {
       }
     </main>${corner}`;
   } else if (s.screen === "standings") {
-    html = `<main class="screen standings-screen"><div class="round-no">After round ${s.r + 1}: ${esc(v.round.title)}</div>${standingsB("Standings", true)}${mvpB(5)}</main>${corner}`;
+    html = `<main class="screen standings-screen"><div class="round-no">After ${esc(v.round.short.toLowerCase())}: ${esc(v.round.title)}</div>${standingsB("Standings", true)}${mvpB(5)}</main>${corner}`;
   } else if (s.screen === "final") {
     const win = v.teams.filter((t) => t.rank === 1);
     html = `<main class="screen final"><div class="marquee"><div class="marquee-kicker">And the award goes to…</div><h1 class="marquee-title">${win.map((t) => esc(t.team)).join(" & ")}</h1></div>${standingsB("Final standings", false)}${mvpB(10)}</main>`;
@@ -1026,6 +1083,7 @@ if (!IS_BOARD) {
       e.preventDefault();
       back();
     } else if (e.key === "x" || e.key === "X") closeAnswers();
+    else if (e.key === "u" || e.key === "U") undoReveal();
     else if (e.key === "0") {
       state.lb = !state.lb;
       render();

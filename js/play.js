@@ -240,13 +240,13 @@ function questionHtml(mine) {
   if (!q) {
     const sc = view.screen || {};
     let line = "Questions show up here as soon as they're on the TV. Keep this page open.";
-    if (sc.screen === "round") line = `Round ${sc.roundNo}: ${sc.roundTitle}. Get ready…`;
+    if (sc.screen === "round") line = `${sc.roundLabel || `Round ${sc.roundNo}`}: ${sc.roundTitle}. Get ready…`;
     if (sc.screen === "standings") line = "Standings are on the TV.";
     if (sc.screen === "final") line = "That's a wrap! Final results are on the TV.";
     return `<div class="pp-wait"><p class="pp-big">${sc.screen === "final" ? "🏆" : "You're in!"}</p><p>${esc(line)}</p>${lastResult(mine)}</div>`;
   }
   return `<div class="pp-q ${q.double ? "million" : ""}">
-    <div class="pp-grade">${esc(q.round)}${q.double ? " · Double points" : ""}</div>
+    <div class="pp-grade">${esc(q.round)}${q.double ? " · Double points" : ""}${q.practice ? " · practice, no points" : ""}</div>
     <div class="pp-text">${esc(q.text)}</div>
     ${q.image ? `<p class="small">🖼 Look at the picture on the TV.</p>` : ""}
     ${q.rank ? `<p class="small">#${q.rank} in the Letterboxd Top 500</p>` : ""}
@@ -293,6 +293,7 @@ function revealHtml(mine) {
   return `<div class="pp-reveal">
     ${type === "manual" ? "" : `<div class="pp-answer"><span>${label}</span>${ans}</div>`}
     ${line}
+    ${rankLine(mine)}
     ${team ? `<p class="small">${esc(me.team)}: ${team.right}/${team.size} right, <b>+${pts(team.pts)}</b> team points</p>` : ""}
     ${st ? `<p class="small">${st.right} of ${st.answered} got it${st.fastest ? ` · fastest: ${esc(st.fastest.name)} in ${st.fastest.secs}s` : ""}</p>` : ""}
   </div>`;
@@ -529,6 +530,27 @@ function updateWorth() {
   }
 }
 setInterval(updateWorth, 250);
+
+const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+
+// Where you stand after a reveal: "You're 4th of 18 · 120 behind Hope".
+function rankLine(mine) {
+  if (view.q?.practice) return `<p class="pp-rank">Practice question: nothing counts yet.</p>`;
+  const rows = view.teams || [];
+  const myRow = view.solo ? mine?.t : me.team;
+  const i = rows.findIndex((t) => t[0] === myRow);
+  if (i < 0 || rows.length < 2) return "";
+  const [, p, r] = rows[i];
+  let gap = "";
+  if (r === 1) {
+    const below = rows.slice(i + 1).find((t) => t[1] < p);
+    gap = below ? ` · ${pts(p - below[1])} ahead of ${esc(below[0])}` : " · tied for the lead";
+  } else {
+    const ahead = [...rows.slice(0, i)].reverse().find((t) => t[1] > p);
+    if (ahead) gap = ` · ${pts(ahead[1] - p)} behind ${esc(ahead[0])}`;
+  }
+  return `<p class="pp-rank">${view.solo ? "You're" : `${esc(me.team)} is`} <b>${ord(r)}</b> of ${rows.length}${gap}</p>`;
+}
 
 function lbHtml(mine) {
   if (!view?.teams?.length) return "";
