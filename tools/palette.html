@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette maker · True Colors</title>
+<style>
+  :root { --bg: #14181c; --panel: #242b33; --text: #f4f1ea; --muted: #9ab; --gold: #e8c060; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; padding: 24px; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { color: var(--gold); margin: 0 0 4px; }
+  p { color: var(--muted); margin: 0 0 16px; }
+  .panel { background: var(--panel); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  label { display: inline-flex; gap: 6px; align-items: center; margin: 0 16px 8px 0; }
+  input[type=number] { width: 5em; }
+  input[type=text] { width: 14em; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 0; background: var(--gold); color: #000; cursor: pointer; }
+  button[disabled] { opacity: .4; cursor: default; }
+  .drop { border: 2px dashed rgba(255,255,255,.25); border-radius: 12px; padding: 32px; text-align: center; }
+  .drop.over { border-color: var(--gold); }
+  canvas { display: block; width: 100%; height: auto; border-radius: 8px; background: #000; }
+  #status { color: var(--gold); min-height: 1.5em; }
+  video { display: none; }
+  small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Palette maker</h1>
+  <p>Makes the "guess the movie from its colors" strips for the True Colors round. Everything runs in this tab; nothing is uploaded anywhere.</p>
+
+  <div class="panel drop" id="drop">
+    <p><b>Drop a movie file here</b> (an .mp4 or .webm the browser can play), <b>or a batch of screenshots</b> from one film (they're used in file-name order).</p>
+    <input type="file" id="file" multiple accept="video/*,image/*">
+  </div>
+
+  <div class="panel">
+    <label>Samples <input type="number" id="n" value="60" min="8" max="300"></label>
+    <label>Skip first/last <input type="number" id="trim" value="4" min="0" max="20">%</label>
+    <label>Style
+      <select id="style">
+        <option value="dominant">Dominant color per sample</option>
+        <option value="average">Average color per sample</option>
+        <option value="both">Dominant strip over average strip</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="smooth"> Blend bars together</label>
+    <label>File name <input type="text" id="name" value="colors-1"></label>
+    <button id="make" disabled>Make strip</button>
+    <button id="dl" disabled>Download PNG</button>
+    <div id="status"></div>
+  </div>
+
+  <div class="panel">
+    <canvas id="out" width="1800" height="500"></canvas>
+    <small>Drop the PNG into <code>media/</code> and name it in <code>games/awards.json</code> under the True Colors round.</small>
+  </div>
+  <video id="v" muted playsinline preload="auto"></video>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const out = $("out"), ctx = out.getContext("2d");
+const work = document.createElement("canvas"), wctx = work.getContext("2d", { willReadFrequently: true });
+work.width = 96; work.height = 54;
+let files = [];
+
+$("drop").addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("over"); });
+$("drop").addEventListener("dragleave", () => $("drop").classList.remove("over"));
+$("drop").addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); setFiles(e.dataTransfer.files); });
+$("file").addEventListener("change", (e) => setFiles(e.target.files));
+
+function setFiles(list) {
+  files = [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  $("make").disabled = !files.length;
+  $("status").textContent = files.length === 1 && files[0].type.startsWith("video/")
+    ? `Movie: ${files[0].name}`
+    : `${files.length} screenshot${files.length === 1 ? "" : "s"}`;
+}
+
+// Colors of one frame already drawn onto the work canvas.
+function frameColors() {
+  const { data } = wctx.getImageData(0, 0, work.width, work.height);
+  const buckets = new Map();
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const R = data[i], G = data[i + 1], B = data[i + 2];
+    r += R; g += G; b += B; n++;
+    // Ignore near-black (letterbox bars, fades) when looking for the dominant color.
+    if (R + G + B < 45) continue;
+    const k = ((R >> 4) << 8) | ((G >> 4) << 4) | (B >> 4);
+    const e = buckets.get(k) || { c: 0, r: 0, g: 0, b: 0 };
+    e.c++; e.r += R; e.g += G; e.b += B;
+    buckets.set(k, e);
+  }
+  let best = null;
+  for (const e of buckets.values()) if (!best || e.c > best.c) best = e;
+  const dom = best ? [best.r / best.c, best.g / best.c, best.b / best.c] : [r / n, g / n, b / n];
+  return { dominant: dom.map(Math.round), average: [r / n, g / n, b / n].map(Math.round) };
+}
+
+const loadImage = (file) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+
+async function sampleVideo(file, n, trim) {
+  const v = $("v");
+  v.src = URL.createObjectURL(file);
+  await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error("The browser can't play this file. Try an .mp4 (H.264) or .webm.")); });
+  const d = v.duration, a = d * trim / 100, span = d - 2 * a;
+  const colors = [];
+  for (let i = 0; i < n; i++) {
+    const t = a + span * (i + 0.5) / n;
+    await new Promise((res) => { v.onseeked = res; v.currentTime = t; });
+    wctx.drawImage(v, 0, 0, work.width, work.height);
+    colors.push(frameColors());
+    $("status").textContent = `Sampling ${i + 1} of ${n}…`;
+  }
+  return colors;
+}
+
+async function sampleImages(list) {
+  const colors = [];
+  for (const [i, f] of list.entries()) {
+    const im = await loadImage(f);
+    wctx.drawImage(im, 0, 0, work.width, work.height);
+    colors.push(frameColors());
+    $("status").textContent = `Reading ${i + 1} of ${list.length}…`;
+  }
+  return colors;
+}
+
+function draw(colors) {
+  const style = $("style").value, smooth = $("smooth").checked;
+  const W = out.width, H = out.height, n = colors.length, bw = W / n;
+  ctx.clearRect(0, 0, W, H);
+  const rows = style === "both" ? [["dominant", 0, H * 0.62], ["average", H * 0.62, H * 0.38]] : [[style, 0, H]];
+  for (const [key, y, h] of rows) {
+    if (smooth) {
+      const grad = ctx.createLinearGradient(0, 0, W, 0);
+      colors.forEach((c, i) => grad.addColorStop((i + 0.5) / n, `rgb(${c[key].join(",")})`));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, y, W, h);
+    } else {
+      colors.forEach((c, i) => { ctx.fillStyle = `rgb(${c[key].join(",")})`; ctx.fillRect(Math.floor(i * bw), y, Math.ceil(bw) + 1, h); });
+    }
+  }
+}
+
+$("make").onclick = async () => {
+  $("make").disabled = true; $("dl").disabled = true;
+  try {
+    const n = Number($("n").value) || 60, trim = Number($("trim").value) || 0;
+    const colors = files.length === 1 && files[0].type.startsWith("video/") ? await sampleVideo(files[0], n, trim) : await sampleImages(files.filter((f) => f.type.startsWith("image/")));
+    if (!colors.length) throw new Error("Nothing to sample.");
+    draw(colors);
+    window.lastColors = colors;
+    $("status").textContent = `Done: ${colors.length} samples. Change the style and press Make strip again to redraw.`;
+    $("dl").disabled = false;
+  } catch (e) {
+    $("status").textContent = e.message;
+  }
+  $("make").disabled = false;
+};
+
+$("dl").onclick = () => {
+  const a = document.createElement("a");
+  a.download = ($("name").value.trim() || "colors") + ".png";
+  a.href = out.toDataURL("image/png");
+  a.click();
+};
+</script>
+</body>
+</html>

@@ -103,6 +103,10 @@ A round has a `title`, a `blurb`, its `questions`, and optionally `time` (second
 
 To add another game, copy `awards.json`, add it to `games/index.json`, and it shows up on the start screen.
 
+## Making the True Colors strips
+
+Open `tools/palette.html` on the site (or straight from the repo folder). Drop in a movie file the browser can play, or a batch of screenshots from one film, press **Make strip**, and download the PNG: a timeline of the film's colors, left to right, like [CinePalette](https://cine-palette.vercel.app/). Nothing leaves your computer. Save it as `media/colors-N.png`, put the answer in the True Colors round, and remove its `skip`.
+
 ## Sound cues
 
 Drop MP3s into `sounds/` named `theme.mp3`, `round.mp3`, `think.mp3`, `timesup.mp3`, `reveal.mp3`, `standings.mp3` or `winner.mp3`. Until then the short cues play simple built-in tones.
