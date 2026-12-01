@@ -167,7 +167,8 @@ const app = document.getElementById("app");
 
 function render() {
   if (!me.joined) return renderJoin();
-  if (!me.team && !view?.solo) return renderTeamPick();
+  // Team pick only once the host has told us this is a team game; before the first update, show the normal "connecting" screen.
+  if (view && !view.solo && !me.team) return renderTeamPick();
   if (!document.getElementById("pp-top")) {
     app.innerHTML = `<main class="pp">
       <header class="pp-top" id="pp-top"></header>
