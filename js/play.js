@@ -53,6 +53,8 @@ let formKey = "";
 let lastPhase = null;
 let listSent = { qid: null, items: [] }; // titles this phone has sent on a name-as-many question
 let voted = load()?.voted || {}; // ballot: code -> picks
+let ballotDraft = {}; // radio name -> value picked so far, so a redraw never loses them
+let lastViewHtml = "";
 const hintsTaken = {}; // qid -> list of hint indexes this phone has opened
 const hintCount = (qid) => (hintsTaken[qid] || []).length;
 const starsHtml = (n) => "★".repeat(Math.floor(n)) + (n % 1 ? "½" : "");
@@ -170,6 +172,7 @@ function render() {
   // Team pick only once the host has told us this is a team game; before the first update, show the normal "connecting" screen.
   if (view && !view.solo && !me.team) return renderTeamPick();
   if (!document.getElementById("pp-top")) {
+    lastViewHtml = "";
     app.innerHTML = `<main class="pp">
       <header class="pp-top" id="pp-top"></header>
       <section id="pp-view"></section>
@@ -210,7 +213,10 @@ function render() {
     }</div>`;
   const viewHtml = questionHtml(mine);
   const viewEl = document.getElementById("pp-view");
-  if (viewEl.innerHTML !== viewHtml) {
+  // Compare against the string we last rendered, not the DOM's serialisation of it (which never
+  // matches exactly), or every host update would rebuild the ballot and wipe the picks.
+  if (lastViewHtml !== viewHtml) {
+    lastViewHtml = viewHtml;
     viewEl.innerHTML = viewHtml;
     const bf = document.getElementById("pp-ballot");
     if (bf) {
@@ -220,7 +226,14 @@ function render() {
         (view.ballot.categories || []).forEach((c, i) => (picks[i] = bf.elements["c" + i]?.value || ""));
         sendVote(picks);
       };
-      for (const r of bf.querySelectorAll("input[type=radio]")) r.onchange = () => r.closest(".pp-choices").querySelectorAll(".pp-choice").forEach((l) => l.classList.toggle("on", l.querySelector("input").checked));
+      for (const r of bf.querySelectorAll("input[type=radio]")) {
+        if (ballotDraft[r.name] === r.value) r.checked = true;
+        r.onchange = () => {
+          ballotDraft[r.name] = r.value;
+          r.closest(".pp-choices").querySelectorAll(".pp-choice").forEach((l) => l.classList.toggle("on", l.querySelector("input").checked));
+        };
+        if (r.checked) r.closest(".pp-choice").classList.add("on");
+      }
     }
     document.getElementById("pp-revote")?.addEventListener("click", () => {
       delete voted[me.code];
