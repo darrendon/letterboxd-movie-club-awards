@@ -490,7 +490,7 @@ async function renderStart() {
     <div class="start-grid">
       <section class="card">
         <h2>1. Play-along</h2>
-        <p class="small">Everyone joins on their phone with a room code. Right answers are worth ${pts(MAX_POINTS)} points if they're quick, dropping to ${pts(MIN_POINTS)} as the clock runs down. Everyone plays for themselves unless you set up teams below; a team scores the average of its players, so small teams aren't at a disadvantage.</p>
+        <p class="small">Everyone joins on their phone with a room code and plays for themselves. A right answer is worth ${pts(MAX_POINTS)} points any time before the clock runs out; there's no bonus for speed.</p>
         ${
           aud.on
             ? `<div class="aud-status"><span class="aud-dot ${aud.status}"></span> ${aud.status === "live" ? "Live" : aud.status === "error" ? esc(aud.error) : "Connecting…"}</div>
@@ -499,10 +499,13 @@ async function renderStart() {
                <div class="row"><button class="btn small ghost" id="aud-new">New room code</button><button class="btn small ghost" id="aud-reset">Reset scores</button><button class="btn small ghost" id="aud-off">Turn off</button></div>`
             : `<button class="btn primary" id="aud-on">Turn on play-along</button>`
         }
-        <h3>Teams</h3>
-        <p class="small">One per line. Players pick one when they join.</p>
-        <textarea id="teams" rows="4" placeholder="Leave empty: everyone plays for themselves.&#10;Or one team name per line, e.g.&#10;${esc(SUGGESTED_TEAMS.join("\n"))}">${esc(aud.teams.join("\n"))}</textarea>
-        <button class="btn small" id="teams-save">${isSolo() ? "Save (solo play)" : "Save teams"}</button>
+        <p class="small"><b>${isSolo() ? "Solo play: everyone for themselves." : `Team play: ${aud.teams.length} teams.`}</b></p>
+        <details class="teams-opt" ${isSolo() ? "" : "open"}>
+          <summary>Play in teams instead (optional)</summary>
+          <p class="small">One team name per line; players pick one when they join, and a team scores the average of its players. Clear the box and save to go back to solo play.</p>
+          <textarea id="teams" rows="4" placeholder="e.g.&#10;${esc(SUGGESTED_TEAMS.join("\n"))}">${esc(aud.teams.join("\n"))}</textarea>
+          <button class="btn small" id="teams-save">${isSolo() ? "Save" : "Save teams"}</button>
+        </details>
         ${playersHtml()}
       </section>
       <section class="card">

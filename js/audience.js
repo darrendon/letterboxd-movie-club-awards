@@ -46,7 +46,7 @@ export function setOnChange(fn) {
 function save() {
   try {
     const { on, code, teams, players, books, opened, revealed, manual, votes } = aud;
-    localStorage.setItem(STORE_KEY, JSON.stringify({ on, code, teams, players, books, opened, revealed, manual, votes }));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, on, code, teams, players, books, opened, revealed, manual, votes }));
   } catch {
     /* storage unavailable */
   }
@@ -67,6 +67,13 @@ export function loadAudience() {
         manual: s.manual || {},
         votes: s.votes || {},
       });
+    // Saves from before solo play became the default still carry the old suggested team
+    // names; drop them so the game doesn't silently start in team mode.
+    if (s && !s.v) {
+      aud.teams = [];
+      for (const [id, p] of Object.entries(aud.players)) p.team = soloTeam(id, p.name);
+      save();
+    }
   } catch {
     /* fresh start */
   }
