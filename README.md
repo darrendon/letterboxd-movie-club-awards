@@ -122,7 +122,7 @@ Open `tools/palette.html` on the site (or straight from the repo folder). Drop i
 
 ## Sound cues
 
-Drop MP3s into `sounds/` named `theme.mp3`, `round.mp3`, `think.mp3`, `timesup.mp3`, `reveal.mp3`, `standings.mp3` or `winner.mp3`. Until then the short cues play simple built-in tones.
+Drop MP3s into `sounds/` named `theme.mp3`, `round.mp3`, `think.mp3`, `timesup.mp3`, `reveal.mp3`, `standings.mp3` or `winner.mp3`. Without files, the game uses its own synthesised cues: a brass sting for round cards, a drumroll into the reveal, a buzzer when time runs out, a rising arpeggio for standings, a full fanfare for the winner, a woodblock tick on each of the last ten seconds, and quiet looping "thinking" music during questions (and a lobby theme). Add `tick.mp3` to replace the tick.
 
 ## Running it on your own computer
 

@@ -45,16 +45,6 @@
         ]
       },
       {
-        "title": "Best Villain",
-        "nominees": [
-          "Fletcher (Whiplash)",
-          "Agent Smith (The Matrix)",
-          "Christof (The Truman Show)",
-          "Kenneth Marshall (Mickey 17)",
-          "The Phantom (The Phantom of the Opera)"
-        ]
-      },
-      {
         "title": "Best Soundtrack",
         "nominees": [
           "Whiplash",
@@ -340,7 +330,7 @@
       ]
     },
     {
-      "title": "Five Stars or Half a Star",
+      "title": "Letterboxd Movie Reviews",
       "blurb": "Two real Letterboxd reviews of the same film: one gave it five stars, one gave it half a star. Name the film. Hints on your phone cost you points.",
       "time": 90,
       "manualStart": true,

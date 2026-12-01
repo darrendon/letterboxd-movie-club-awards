@@ -6,7 +6,7 @@
 // Phones join with a room code (see audience.js and play.js).
 
 import qrcode from "./vendor/qrcode.mjs";
-import { playSound, stopSound, toggleMute, isMuted } from "./sounds.js?v=__V__";
+import { playSound, playCue, stopSound, toggleMute, isMuted } from "./sounds.js?v=__V__";
 import {
   aud,
   loadAudience,
@@ -386,7 +386,18 @@ function tickClock() {
   for (const el of document.querySelectorAll(".clock-num")) el.textContent = Math.ceil(left / 1000);
   const c = document.getElementById("live-count");
   if (c) c.textContent = liveLine();
+  if (!boardOpen) countdownTick(left);
   if (left <= 0 && state.open) closeAnswers();
+}
+
+// A tick on each of the last ten seconds, from whichever screen is playing the sound.
+let lastTickSec = -1;
+function countdownTick(leftMs) {
+  const sec = Math.ceil(leftMs / 1000);
+  if (sec !== lastTickSec) {
+    lastTickSec = sec;
+    if (sec > 0 && sec <= 10) playCue("tick");
+  }
 }
 
 function liveLine() {
@@ -1054,6 +1065,7 @@ function renderBoard() {
       const left = Math.max(0, v.round.time * 1000 - (Date.now() - v.opened));
       for (const el of document.querySelectorAll(".clock-fill")) el.style.width = `${(left / (v.round.time * 1000)) * 100}%`;
       for (const el of document.querySelectorAll(".clock-num")) el.textContent = Math.ceil(left / 1000);
+      if (boardClicked && !v.muted) countdownTick(left);
     };
     tick();
     clockTimer = setInterval(tick, 200);
